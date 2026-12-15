@@ -251,7 +251,7 @@ button{font-family:inherit;color:var(--ink);border:none;background:none}
 
 <div class="screen hide" id="rating">
   <h2 data-i18n="ratTitle">Reyting</h2>
-  <h3 class="sec" data-i18n="obTitle">Onlayn reyting</h3>
+  <h3 class="sec" id="obHead" data-i18n="obTitle">Onlayn reyting</h3>
   <div class="list" id="obList"></div>
   <p class="sub" id="obNote"></p>
   <h3 class="sec" data-i18n="obMine">Shaxsiy rekordlar</h3>
@@ -1593,9 +1593,16 @@ function obPush(){
   try{var p=OB.db.doc('scores/'+OB.uid).set(rec);if(p&&p.catch)p.catch(function(){});}catch(e){}
 }
 function obDraw(){
-  var l=$('obList'),n=$('obNote');
+  var l=$('obList'),n=$('obNote'),hd=$('obHead');
   if(!l)return;
   l.innerHTML='';
+  /* inside Telegram there is no board at all: show nothing instead of an
+     empty heading with an explanation under it */
+  var canRank=!!(window.claude&&claude.use);
+  if(hd)hd.style.display=canRank?'':'none';
+  l.style.display=canRank?'':'none';
+  n.style.display=canRank?'':'none';
+  if(!canRank){n.textContent='';return;}
   if(OB.state==='wait'){n.textContent=T('obWait');return;}
   if(OB.state!=='on'){n.textContent=T('obNone');return;}
   if(!OB.rows.length){n.textContent=T('obEmpty');return;}
