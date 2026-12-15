@@ -2241,6 +2241,7 @@ function reward(won,st){
 }
 function endLevel(won){
   var id=cw2*10+cl,st=0;
+  if(window.GC)GC(won?(cl===9?'boss-win':'level-win'):'level-lose','Bosqich '+(cw2+1)+'-'+(cl+1));
   if(won){
     if(cl===9)st=3;
     else{var rate=LV.total?(score/LV.total):0;st=rate>=0.85?3:rate>=0.55?2:1;}
@@ -2835,6 +2836,32 @@ if(!PROG.intro){
   setTimeout(endIntro,5400);
 }else go('home');
 requestAnimationFrame(function(ts){last=ts;requestAnimationFrame(loop);});
+</script>
+<script>
+/* Tashrif statistikasi (GoatCounter). GCODE ni o'z kodingizga almashtiring. */
+(function(){
+  var GCODE='bahrom';
+  window.GC=function(){};                       /* kod yo'q bo'lsa — hech narsa qilmaydi */
+  if(!GCODE)return;
+  if(location.protocol!=='http:'&&location.protocol!=='https:')return;
+  if(!/(^|\.)github\.io$/.test(location.hostname))return;  /* faqat jonli saytda sanaydi */
+  window.goatcounter={no_onload:true};
+  var s=document.createElement('script');
+  s.async=true;s.src='https://gc.zgo.at/count.js';
+  s.setAttribute('data-goatcounter','https://'+GCODE+'.goatcounter.com/count');
+  document.head.appendChild(s);
+  var inTg=!!(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData);
+  var send=function(path,title,ev){
+    try{window.goatcounter.count({path:path,title:title||path,event:!!ev});}catch(e){}
+  };
+  var t=setInterval(function(){
+    if(!window.goatcounter||!window.goatcounter.count)return;
+    clearInterval(t);
+    send(inTg?'/telegram':'/web','Oyin ochildi');
+    window.GC=function(path,title){send(path,title,true);};
+  },200);
+  setTimeout(function(){clearInterval(t);},15000);
+})();
 </script>
 </body>
 </html>
