@@ -1125,14 +1125,14 @@ function genLevel(w,l){
     if(!cand.length)for(gi=1;gi<G.length-1;gi++)if(G[gi].w>=180)cand.push(G[gi]);
     if(cand.length){
       /* walk the candidates until a spot clear of spikes and mushrooms turns up */
-      var order=cand.slice().sort(function(){return R()-0.5;}),ex=-1,oi,sx2;
+      var order=cand.slice().sort(function(){return R()-0.5;}),ex=-1,eg=null,oi,sx2;
       for(oi=0;oi<order.length&&ex<0;oi++){
         var gs2=order[oi];
         for(sx2=gs2.x+60;sx2<gs2.x+gs2.w-110;sx2+=22)
-          if(free(sx2)){ex=Math.round(sx2);break;}
+          if(free(sx2)){ex=Math.round(sx2);eg=gs2;break;}
       }
       if(ex<0){var wd=cand[0];cand.forEach(function(g5){if(g5.w>wd.w)wd=g5;});
-               ex=Math.round(wd.x+wd.w/2);}
+               ex=Math.round(wd.x+wd.w/2);eg=wd;}
       {
         var RX=Math.round(len+1600),RW=880;
         G.push({x:RX-60,y:GY,w:RW+160});          /* the room floor */
@@ -1145,7 +1145,8 @@ function genLevel(w,l){
         for(ci2=0;ci2<5;ci2++)CO.push({x:RX+590+ci2*54,y:GY-46});
         GF.push({x:RX+400,y:GY-46});
         CH.push({x:RX+760,y:GY-40});
-        TUN={x:ex,y:GY-62,w:54,h:62,rx:RX,rw:RW,ox:RX+RW-40};
+        /* the door sits on its own hill, not on the global ground line */
+        TUN={x:ex,y:eg.y-62,w:54,h:62,gy:eg.y,sx:eg.x,sw:eg.w,rx:RX,rw:RW,ox:RX+RW-40};
       }
     }
   }
@@ -1915,7 +1916,8 @@ function enterTunnel(){
 function leaveTunnel(){
   var T2=LV.tun;
   inTun=0;tunCd=1.1;
-  p.x=T2.x+120;p.y=GY-p.h-2;p.vx=0;p.vy=0;p.on=true;   /* comes up a little further along */
+  var ox2=Math.min(T2.x+120,T2.sx+T2.sw-60);if(ox2<T2.sx+20)ox2=T2.sx+20;
+  p.x=ox2;p.y=T2.gy-p.h-2;p.vx=0;p.vy=0;p.on=true;     /* comes up a little further along */
   cam.x=Math.max(0,p.x-viewW*0.42);cp=p.x;
   pop(p.x,p.y-30,T('tunOut'));
   blip(620,.1);blip(880,.16);buzz('medium');
