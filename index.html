@@ -2566,7 +2566,9 @@ function padFor(k){
   big.style.fontSize=(big.textContent.length>5)?'16px':'';   /* БРОСОК ham sig'sin */
   if(k==='lift')big.textContent=T('btnLift');
   big.style.display=(k==='rain'||k==='rock')?'none':'';
-  st.style.display=(thr)?'':'none';
+  /* tosh tugmasi oddiy bosqichlarda ham, otish o'yinlarida ham kerak;
+     faqat toshsiz mini-o'yinlarda yashiriladi */
+  st.style.display=(k==='rain'||k==='jump'||k==='mush'||k==='rock'||k==='lift')?'none':'';
   arrows.style.visibility=(k==='jump'||k==='lift')?'hidden':'';
 }
 function startMini(k){
