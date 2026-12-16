@@ -485,6 +485,7 @@ uz:{
  miDesc:['45 soniyada nishonlarga tosh oting','Tushayotgan tangalarni ushlang',
          'Imkon qadar uzoqqa yuguring',"Toʻgʻri javobga tosh oting",
          "Toʻsiqlar ustidan sakrab oʻting"],
+ btnThrow:'OT',btnJump:'SAKRA',
  miRec:'YANGI REKORD',miRes:'Natija: %1 · Rekord: %2',miAgain:"Yana o'ynash",points:'ball',
  boboName:'Dono bobo',gotIt:'Tushundim',
  story:"Qadim zamonlarda yigirmata sehrli olamni birlashtirib turgan «Jasorat yulduzi» bo'lgan. Yovuz Zulmatbek xon uni 20 bo'lakka bo'lib, har bir olamga yashirdi. Endi yo'llar yopildi, sehrli mavjudotlar nazoratdan chiqdi.\n\nAbdurahmon polvon, bu vazifa senga: har bir olamni kez, qo'riqchisini yeng va yulduz bo'laklarini qaytar. Aql va jasorat bilan olg'a!",
@@ -609,6 +610,7 @@ ru:{
  miNames:['Меткий полвон','Монетный дождь','Бесконечное приключение','Быстрый счёт','Прыжки через преграды'],
  miDesc:['Попадайте камнями по мишеням за 45 секунд','Ловите падающие монеты','Бегите как можно дальше',
          'Бросьте камень в правильный ответ','Перепрыгивайте через преграды'],
+ btnThrow:'БРОСОК',btnJump:'ПРЫЖОК',
  miRec:'НОВЫЙ РЕКОРД',miRes:'Результат: %1 · Рекорд: %2',miAgain:'Играть ещё',points:'очков',
  boboName:'Мудрый дедушка',gotIt:'Понятно',
  story:'В давние времена двадцать волшебных миров соединяла «Звезда отваги». Злой хан Зулматбек разбил её на 20 осколков и спрятал в разных мирах. Дороги закрылись, волшебные существа вышли из-под контроля.\n\nАбдурахмон-полвон, это задание для тебя: пройди каждый мир, победи его хранителя и верни осколки звезды. Вперёд — с умом и отвагой!',
@@ -733,6 +735,7 @@ en:{
  miNames:['Sharpshooter','Coin rain','Endless adventure','Quick sums','Hurdle run'],
  miDesc:['Hit the targets within 45 seconds','Catch the falling coins','Run as far as you can',
          'Throw a stone at the right answer','Jump over the obstacles'],
+ btnThrow:'THROW',btnJump:'JUMP',
  miRec:'NEW RECORD',miRes:'Result: %1 · Record: %2',miAgain:'Play again',points:'points',
  boboName:'Wise grandfather',gotIt:'Got it',
  story:'Long ago a "Star of Courage" held twenty magic worlds together. The wicked khan Zulmatbek broke it into 20 shards and hid them across the worlds. The roads closed and the magic creatures ran wild.\n\nAbdurahmon, this task is yours: travel every world, defeat its guardian and bring the shards back. Forward, with wit and courage!',
@@ -1868,7 +1871,10 @@ var CHEER=['Barakalla!','Ofarin!','Sen uddalading!','Olg‘a!','Ajoyib!'];
 function fire(){
   if(state!=='play'||stones<=0)return;
   stones--;PROG.thrown++;task(3,1);updHud();
-  shots.push({x:p.x+p.w/2+p.face*12,y:p.y+10,vx:p.face*350,vy:-150});
+  if(MODE==='aim'||MODE==='math')      /* nishonlar tepada turadi: tosh yuqoriga otiladi */
+    shots.push({x:p.x+p.w/2+p.face*8,y:p.y+10,vx:p.face*20,vy:-800});
+  else
+    shots.push({x:p.x+p.w/2+p.face*12,y:p.y+10,vx:p.face*350,vy:-150});
   blip(300,.07,'square');buzz('light');
 }
 function comboHit(e){
@@ -1962,6 +1968,7 @@ function hurtBoss(){
 }
 
 function step(dt){
+  if(!LV)return;                      /* mini-o'yindan keyin bosqich yo'q: hech narsa qilmaydi */
   t+=dt;
   for(var pi=pops.length-1;pi>=0;pi--){pops[pi].t+=dt;if(pops[pi].t>1.5)pops.splice(pi,1);}
   if(state!=='play')return;
@@ -2220,7 +2227,7 @@ function step(dt){
 /* ============ Flow ============ */
 var MODE='story';                       /* story | train | aim | rain | endless */
 function start(w,l){
-  MODE='story';buildLevel(w,l);
+  MODE='story';padFor('story');buildLevel(w,l);
   stones+=abLvl('st')*3;
   if(PROG.helper===2&&lives<5)lives++;                  /* kichkina ajdarho */
   if(abLvl('sh')>0&&Math.random()<abLvl('sh')*0.22)helmet=true;
@@ -2298,7 +2305,7 @@ function genTrain(){
           doors:[],keys:[],goal:2600,total:S.length};
 }
 $('trStart').onclick=function(){
-  MODE='train';cw2=0;cl=0;LV=genTrain();
+  MODE='train';padFor('train');cw2=0;cl=0;LV=genTrain();
   solids=[];stars=[];gifts=[];chests=[];shots=[];bshots=[];pops=[];items=[];
   coins=((LV&&LV.coins)||[]).map(function(c){return {x:c.x,y:c.y,got:0};});
   inTun=0;tunDone=0;tunCd=0;combo=0;comboT=0;flagOn=0;wxInit();
@@ -2330,8 +2337,19 @@ function buildMinis(){
     d.onclick=function(){startMini(m.k);};
     l.appendChild(d);});
 }
-var miniT=0,miniScore=0,targets=[],coinsFall=[],obs=[],mq=null,obSp=0;
+var miniT=0,miniScore=0,targets=[],coinsFall=[],obs=[],mq=null,obSp=0,prevJ=false;
+/* har bir o'yinda faqat kerakli tugmalar ko'rinsin, katta tugma esa asosiy harakatni bajarsin */
+function padFor(k){
+  var thr=(k==='aim'||k==='math'),
+      big=$('jump'),st=$('throw'),arrows=$('left').parentNode;
+  big.textContent=thr?T('btnThrow'):T('btnJump');
+  big.style.fontSize=(big.textContent.length>5)?'16px':'';   /* БРОСОК ham sig'sin */
+  big.style.display=(k==='rain')?'none':'';
+  st.style.display=(k==='rain'||k==='jump')?'none':'';
+  arrows.style.visibility=(k==='jump')?'hidden':'';
+}
 function startMini(k){
+  prevJ=false;
   MODE=k;miniT=45;miniScore=0;targets=[];coinsFall=[];obs=[];mq=null;obSp=0;
   (function(){var ii=0;MINIS.forEach(function(m,j){if(m.k===k)ii=j;});
     $('lvlTag').textContent=T('miNames')[ii];})();
@@ -2358,6 +2376,7 @@ function startMini(k){
     stones=999;lives=3;score=0;   /* the tag was set above, from the game's own name */
     updHud();
   }
+  padFor(k);
   state='play';go(null);blip(620,.1);
 }
 function endMini(){
@@ -2402,6 +2421,10 @@ function mathNew(){
 function stepMini(dt){
   miniT-=dt;
   if(miniT<=0){endMini();return;}
+  if(MODE==='aim'||MODE==='math'){     /* katta tugma shu o'yinlarda tosh otadi */
+    if(K.j&&!prevJ)fire();
+    prevJ=K.j;
+  }
   var dir=(K.r?1:0)-(K.l?1:0);
   p.vx=dir*SPEED*1.25;p.x+=p.vx*dt;
   if(dir)p.face=dir;
@@ -2416,17 +2439,17 @@ function stepMini(dt){
   }else{p.y=GY-p.h;p.on=true;}
   if(MODE==='aim'){
     if(targets.length<4&&Math.random()<dt*2.2)
-      targets.push({x:40+Math.random()*(viewW-90),y:GY-300+Math.random()*150,
+      targets.push({x:40+Math.random()*(viewW-90),y:GY-285+Math.random()*135,
                     vy:(Math.random()<.5?-1:1)*(26+Math.random()*34),hit:0});
     for(var i=targets.length-1;i>=0;i--){var tg2=targets[i];
       tg2.y+=tg2.vy*dt;
-      if(tg2.y<GY-330||tg2.y>GY-110)tg2.vy*=-1;
+      if(tg2.y<GY-300||tg2.y>GY-110)tg2.vy*=-1;   /* tosh yetadigan balandlik */
       if(tg2.hit){tg2.hit+=dt;if(tg2.hit>0.4)targets.splice(i,1);}}
     for(var s2=shots.length-1;s2>=0;s2--){var sh=shots[s2];
       sh.vy+=1100*dt;sh.x+=sh.vx*dt;sh.y+=sh.vy*dt;
       var gone=(sh.y>GY||sh.x<-40||sh.x>viewW+40);
       for(var j=0;j<targets.length;j++){var tt=targets[j];
-        if(!tt.hit&&Math.abs(sh.x-tt.x)<26&&Math.abs(sh.y-tt.y)<26){
+        if(!tt.hit&&Math.abs(sh.x-tt.x)<30&&Math.abs(sh.y-tt.y)<30){
           tt.hit=0.01;miniScore+=10;gone=true;blip(880,.09);buzz('light');break;}}
       if(gone)shots.splice(s2,1);}
   }else if(MODE==='math'){
