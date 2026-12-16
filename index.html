@@ -325,6 +325,7 @@ button{font-family:inherit;color:var(--ink);border:none;background:none}
     <p class="sub" id="rText"></p>
     <p id="rRew"></p>
     <button class="big" id="rNext"></button>
+    <button class="alt" id="rShare" data-i18n="shareBtn">Ulashish</button>
     <button class="alt" id="rMenu" data-i18n="toMap">Xarita</button>
   </div>
 </div>
@@ -357,7 +358,11 @@ function buzz(k){if(!PROG||!PROG.set||!PROG.set.vib)return;
 /* ============ Worlds ============ */
 var COSTUMES=[{n:'Asosiy kiyim',k:'h0'},{n:'Dehqon',k:'h1'},{n:'Kostyum-shim',k:'h2'},{n:'Sportchi',k:'h3'},
   {n:'Oltin polvon',k:'h4'},{n:'Muzlar polvoni',k:'h5'},{n:'Olov polvoni',k:'h6'},{n:'Ajdarho polvoni',k:'h7'},
-  {n:"Navro'z polvoni",k:'h8'},{n:'Kosmonavt polvon',k:'h9'}];
+  {n:"Navro'z polvoni",k:'h8'},{n:'Kosmonavt polvon',k:'h9'},
+  {n:'Jangchi polvon',k:'h10'},{n:'Shifokor polvon',k:'h11'},{n:'Chavandoz polvon',k:'h12'},
+  {n:'Sayyoh polvon',k:'h13'},{n:'Qish polvoni',k:'h14'},{n:'Dengizchi polvon',k:'h15'},
+  {n:"O't o'chiruvchi",k:'h16'},{n:'Robot polvon',k:'h17'},{n:'Tungi kuzatuvchi',k:'h18'},
+  {n:'Shoh polvon',k:'h19'}];
 var SKY=[['#ffe0c4','#f6e7d6'],['#ffeec8','#f8e6c9'],['#d9eefb','#e7f1ef'],['#ffd6e2','#fadfce'],
          ['#d8f0d2','#eaf4e2'],['#dcd6f2','#e8e4f5'],['#e2f3ff','#f0f8ff'],['#ffd9c0','#ffe9d2']];
 /* bg: background index, tint: overlay colour, foes, mech, boss */
@@ -444,7 +449,13 @@ uz:{
  taskNote:'Topshiriqlar har kuni yangilanadi.',taskDone:'Barakalla! Yana bir vazifani uddaladik!',
  shopItems:["Dehqon kiyimi",'Kostyum-shim','Sportchi kiyimi','Oltin polvon kiyimi','Muzlar polvoni kiyimi',
             'Olov polvoni kiyimi','Ajdarho polvoni kiyimi',"Navro'z polvoni kiyimi",
-            'Kosmonavt kiyimi',"Sehrli pat (3 ta)",'Xazina xaritasi'],
+            'Kosmonavt kiyimi','Jangchi zirhi','Shifokor xalati','Chavandoz kiyimi',
+            'Sayyoh kiyimi','Qishki kiyim','Dengizchi kiyimi',"O't o'chiruvchi kiyimi",
+            'Robot kostyumi','Tungi kuzatuvchi kiyimi','Shoh kiyimi',"Sehrli pat (3 ta)",'Xazina xaritasi'],
+ costNames:['Asosiy kiyim','Dehqon','Kostyum-shim','Sportchi','Oltin polvon','Muzlar polvoni',
+            'Olov polvoni','Ajdarho polvoni',"Navro'z polvoni",'Kosmonavt polvon','Jangchi polvon',
+            'Shifokor polvon','Chavandoz polvon','Sayyoh polvon','Qish polvoni','Dengizchi polvon',
+            "O't o'chiruvchi",'Robot polvon','Tungi kuzatuvchi','Shoh polvon'],
  owned:'Sizda bor',buyable:'Tangaga olish mumkin',bought:'Xarid qilindi: %1',
  shopNote:"Do'konda faqat o'yin ichida yig'ilgan tangalar ishlaydi. Haqiqiy pul talab qilinmaydi.",
  noCoinPlay:"Tanga yetarli emas. Bosqich o'ynab yig'amiz!",
@@ -481,11 +492,17 @@ uz:{
          ["Qo'ziqorin",'Ustiga tushsangiz baland uchirib yuboradi'],
          ["Sovg'a bloki",'Pastdan bosh bilan uring — ichidan sovg‘a chiqadi']],
  miTitle:"Mini o'yinlar",miSub:"Tanga va tajriba ballari yig'ing",
- miNames:['Mergan polvon',"Tanga yomg'iri",'Cheksiz sarguzasht','Tez hisob','Toʻsiqlardan sakrash'],
+ miNames:['Mergan polvon',"Tanga yomg'iri",'Cheksiz sarguzasht','Tez hisob','Toʻsiqlardan sakrash',"Qoʻziqorinda sakrash",'Toshdan qoch','Rangni top','Tosh koʻtarish',"Toʻgʻrimi yo yoʻq?"],
  miDesc:['45 soniyada nishonlarga tosh oting','Tushayotgan tangalarni ushlang',
          'Imkon qadar uzoqqa yuguring',"Toʻgʻri javobga tosh oting",
-         "Toʻsiqlar ustidan sakrab oʻting"],
- btnThrow:'OT',btnJump:'SAKRA',
+         "Toʻsiqlar ustidan sakrab oʻting","Qoʻziqorindan qoʻziqoringa sakrang",
+         'Tushayotgan toshlardan qoching','Aytilgan rangdagi tangaga oting',
+         'Tugmani tez bosib tosh koʻtaring',"Toʻgʻri boʻlsa ✓ ga, notoʻgʻri boʻlsa ✗ ga oting"],
+ wstory:['Mahalla tinch koʻrinadi, lekin bogʻlar orasidan gʻalati shovqin keladi. Birinchi yulduz boʻlagi shu yerda — uni shox tipratikan qoʻriqlamoqda.','Birinchi boʻlak qoʻlingda! Endi sehrli bogʻga yoʻl ochildi: u yerda gullar odamdan baland oʻsadi, qoʻziqorinlar esa sakratadi.','Bogʻ yana gullay boshladi. Oldinda sirli oʻrmon — daraxtlari shunchalik baland-ki, quyosh nuri yerga yetmaydi.','Oʻrmon qoʻriqchisi yoʻlni boʻshatdi. Endi togʻ yoʻli: tor soʻqmoqlar, osilgan toshlar va muzdek shamol.','Togʻdan omon oʻtding! Pastda qadimiy qalʼa turibdi — devorlari orasida tikanlar va maxfiy darvozalar bor.','Qalʼa tinchidi, uchinchi boʻlak joyiga qaytdi. Endi choʻl: qum ostida nima yashiringanini hech kim bilmaydi.','Qum devi yengildi. Choʻl chekkasida gʻor ogʻzi ochildi — ichkarida kristallar yonib turadi.','Gʻordan chiqding va havo birdan sovidi. Muzlar saltanatida har bir qadam sirpanchiq.','Muzlar eridi, dengiz koʻrindi. Toʻlqinlar ortida navbatdagi boʻlak seni kutmoqda.','Dengizni kesib oʻtding! Oldinda qaroqchilar oroli — xazina koʻp, lekin tuzoq undan ham koʻp.','Orol ortda qoldi. Endi vulqonlar vodiysi: yer qizib turibdi, havoda uchqun uchadi.','Olovdan omon oʻtding. Oldinda sehrli botqoq — bu yerda har qadamni oʻylab bosish kerak.','Botqoqdan chiqding. Mexanik shahar gʻildiraklari aylanmoqda, bu yerda hamma narsa oʻz vaqtida harakat qiladi.','Shahar tindi. Kristall saroy nurda porlaydi — lekin uning ichida aks-sado ham aldaydi.','Saroydan yuqoriga koʻtarilding. Endi bulutlar olami: oyoq osting yumshoq, pastga qaramagan maʼqul.','Bulutlardan oʻtding. Zamon minorasida vaqt oʻzini boshqacha tutadi — shoshilma, oʻylab qadam tashla.','Minora ortda qoldi. Yulduzlar maskanida osmon juda yaqin, har qadaming yorugʻlik qoldiradi.','Yulduzlar yoʻl koʻrsatdi. Endi soyalar saltanati — bu yerda hatto oʻz soyangdan ham ehtiyot boʻl.','Soyalardan oʻtding! Ajdarho togʻi — oxirgi sinovdan oldingi eng issiq sinov.','Yigirmata boʻlakdan oʻn toʻqqiztasi qoʻlingda. Chempionlar arenasida Zulmatbek xonning oʻzi kutmoqda. Oxirgi jang!'],
+ storyEnd:'Jasorat yulduzi yana butun! Yigirma olam bir-biriga bogʻlandi, yoʻllar ochildi, sehrli mavjudotlar oʻz uyiga qaytdi.\n\nRahmat senga, Abdurahmon polvon. Endi sen haqiqiy chempionsan!',
+ colorNames:['Qizil','Koʻk','Yashil','Sariq','Binafsha'],
+ btnLift:'KO‘TAR',btnThrow:'OT',btnJump:'SAKRA',
+ shareBtn:'Ulashish',shareLvl:"Men «%1» olamining %2-bosqichini %3 ta yulduz bilan o'tdim! 🏆 O'zing ham sinab ko'r:",shareMini:'«%1» mini-o\u2019yinida %2 ball to\u2019pladim! 🎯 Mendan o\u2019tib ko\u2019r:',inviteGot:"Do'sting chaqirgani uchun +300 tanga! 🎁",inviteThanks:'Taklif uchun +100 tanga! 🤝',
  miRec:'YANGI REKORD',miRes:'Natija: %1 · Rekord: %2',miAgain:"Yana o'ynash",points:'ball',
  boboName:'Dono bobo',gotIt:'Tushundim',
  story:"Qadim zamonlarda yigirmata sehrli olamni birlashtirib turgan «Jasorat yulduzi» bo'lgan. Yovuz Zulmatbek xon uni 20 bo'lakka bo'lib, har bir olamga yashirdi. Endi yo'llar yopildi, sehrli mavjudotlar nazoratdan chiqdi.\n\nAbdurahmon polvon, bu vazifa senga: har bir olamni kez, qo'riqchisini yeng va yulduz bo'laklarini qaytar. Aql va jasorat bilan olg'a!",
@@ -571,7 +588,12 @@ ru:{
  taskNote:'Задания обновляются каждый день.',taskDone:'Молодец! Ещё одно задание выполнено!',
  shopItems:['Одежда дехканина','Костюм с галстуком','Спортивная форма','Золотой полвон','Ледяной полвон',
             'Огненный полвон','Драконий полвон','Богатырь Навруза',
-            'Богатырь-космонавт','Волшебное перо (3 шт.)','Карта сокровищ'],
+            'Богатырь-космонавт','Доспех воина','Халат доктора','Одежда наездника',
+            'Одежда путешественника','Зимняя одежда','Форма моряка','Форма пожарного',
+            'Костюм робота','Одежда ночного дозорного','Царский халат','Волшебное перо (3 шт.)','Карта сокровищ'],
+ costNames:['Обычная одежда','Дехканин','Костюм с галстуком','Спортсмен','Золотой полвон','Ледяной полвон',
+            'Огненный полвон','Драконий полвон','Богатырь Навруза','Космонавт','Воин','Доктор','Наездник',
+            'Путешественник','Зимний полвон','Моряк','Пожарный','Робот','Ночной дозорный','Царь-полвон'],
  owned:'Уже есть',buyable:'Можно купить за монеты',bought:'Куплено: %1',
  shopNote:'В магазине работают только монеты, заработанные в игре. Настоящие деньги не нужны.',
  noCoinPlay:'Не хватает монет. Пройдём уровень и соберём!',
@@ -607,10 +629,17 @@ ru:{
          ['Гриб','Приземлитесь на него — подбросит высоко'],
          ['Блок с подарком','Ударьте головой снизу — выпадет подарок']],
  miTitle:'Мини-игры',miSub:'Зарабатывайте монеты и опыт',
- miNames:['Меткий полвон','Монетный дождь','Бесконечное приключение','Быстрый счёт','Прыжки через преграды'],
+ miNames:['Меткий полвон','Монетный дождь','Бесконечное приключение','Быстрый счёт','Прыжки через преграды','Прыжки по грибам','Уклоняйся от камней','Найди цвет','Подъём камня','Верно или нет?'],
  miDesc:['Попадайте камнями по мишеням за 45 секунд','Ловите падающие монеты','Бегите как можно дальше',
-         'Бросьте камень в правильный ответ','Перепрыгивайте через преграды'],
- btnThrow:'БРОСОК',btnJump:'ПРЫЖОК',
+         'Бросьте камень в правильный ответ','Перепрыгивайте через преграды',
+         'Прыгайте с гриба на гриб','Уворачивайтесь от падающих камней',
+         'Бросьте камень в монету нужного цвета','Быстро жмите кнопку и поднимайте камень',
+         'Верно — бросай в ✓, неверно — в ✗'],
+ wstory:['Махалля кажется тихой, но из садов слышен странный шум. Первый осколок звезды здесь — его стережёт рогатый ёж.','Первый осколок у тебя! Теперь открыт волшебный сад: там цветы выше человека, а грибы подбрасывают вверх.','Сад снова зацвёл. Впереди таинственный лес — деревья так высоки, что солнце не достаёт до земли.','Страж леса освободил дорогу. Теперь горный путь: узкие тропы, висящие камни и ледяной ветер.','Ты прошёл горы! Внизу древняя крепость — среди стен шипы и потайные ворота.','В крепости спокойно, третий осколок на месте. Теперь пустыня: никто не знает, что скрыто под песком.','Песчаный великан побеждён. На краю пустыни открылся вход в пещеру — внутри горят кристаллы.','Ты вышел из пещеры, и воздух резко похолодел. В ледяном королевстве каждый шаг скользкий.','Льды растаяли, показалось море. За волнами тебя ждёт следующий осколок.','Ты пересёк море! Впереди пиратский остров — сокровищ много, но ловушек ещё больше.','Остров позади. Теперь долина вулканов: земля раскалена, в воздухе летят искры.','Ты прошёл сквозь огонь. Впереди волшебное болото — здесь каждый шаг надо обдумать.','Болото позади. Колёса механического города крутятся, тут всё движется точно по времени.','Город затих. Хрустальный дворец сияет — но эхо внутри умеет обманывать.','Ты поднялся выше дворца. Теперь мир облаков: под ногами мягко, но вниз лучше не смотреть.','Облака позади. В башне времени время ведёт себя иначе — не торопись, думай перед шагом.','Башня пройдена. В царстве звёзд небо совсем близко, каждый твой шаг оставляет свет.','Звёзды указали путь. Теперь царство теней — здесь берегись даже собственной тени.','Ты прошёл тени! Драконья гора — самое жаркое испытание перед последним.','Девятнадцать осколков из двадцати у тебя. На арене чемпионов ждёт сам хан Зулматбек. Последний бой!'],
+ storyEnd:'Звезда отваги снова целая! Двадцать миров соединились, дороги открылись, волшебные существа вернулись домой.\n\nСпасибо тебе, Абдурахмон-полвон. Теперь ты настоящий чемпион!',
+ colorNames:['Красный','Синий','Зелёный','Жёлтый','Фиолетовый'],
+ btnLift:'ПОДНЯТЬ',btnThrow:'БРОСОК',btnJump:'ПРЫЖОК',
+ shareBtn:'Поделиться',shareLvl:'Я прошёл %2-й уровень мира «%1» на %3 звезды! 🏆 Попробуй и ты:',shareMini:'В мини-игре «%1» я набрал %2 очков! 🎯 Побей мой результат:',inviteGot:'За приглашение друга +300 монет! 🎁',inviteThanks:'+100 монет за приглашение! 🤝',
  miRec:'НОВЫЙ РЕКОРД',miRes:'Результат: %1 · Рекорд: %2',miAgain:'Играть ещё',points:'очков',
  boboName:'Мудрый дедушка',gotIt:'Понятно',
  story:'В давние времена двадцать волшебных миров соединяла «Звезда отваги». Злой хан Зулматбек разбил её на 20 осколков и спрятал в разных мирах. Дороги закрылись, волшебные существа вышли из-под контроля.\n\nАбдурахмон-полвон, это задание для тебя: пройди каждый мир, победи его хранителя и верни осколки звезды. Вперёд — с умом и отвагой!',
@@ -696,7 +725,12 @@ en:{
  taskNote:'Tasks refresh every day.',taskDone:'Well done! Another task completed!',
  shopItems:['Farmer outfit','Suit and tie','Sports kit','Golden champion','Ice champion',
             'Fire champion','Dragon champion','Navruz champion',
-            'Astronaut champion','Magic feather (3)','Treasure map'],
+            'Astronaut champion','Warrior armour','Doctor coat','Rider outfit',
+            'Traveller outfit','Winter clothes','Sailor outfit','Firefighter gear',
+            'Robot suit','Night scout outfit','Royal robe','Magic feather (3)','Treasure map'],
+ costNames:['Everyday clothes','Farmer','Suit and tie','Athlete','Golden champion','Ice champion',
+            'Fire champion','Dragon champion','Navruz champion','Astronaut','Warrior','Doctor','Rider',
+            'Traveller','Winter champion','Sailor','Firefighter','Robot','Night scout','Young king'],
  owned:'Owned',buyable:'Buy with coins',bought:'Purchased: %1',
  shopNote:'The shop only takes coins earned in the game. No real money is needed.',
  noCoinPlay:'Not enough coins. Play a level and earn some!',
@@ -732,10 +766,17 @@ en:{
          ['Mushroom','Land on it and it launches you high'],
          ['Gift block','Hit it from below — a gift pops out']],
  miTitle:'Mini games',miSub:'Earn coins and experience',
- miNames:['Sharpshooter','Coin rain','Endless adventure','Quick sums','Hurdle run'],
+ miNames:['Sharpshooter','Coin rain','Endless adventure','Quick sums','Hurdle run','Mushroom hop','Dodge the rocks','Find the colour','Stone lifting','True or false?'],
  miDesc:['Hit the targets within 45 seconds','Catch the falling coins','Run as far as you can',
-         'Throw a stone at the right answer','Jump over the obstacles'],
- btnThrow:'THROW',btnJump:'JUMP',
+         'Throw a stone at the right answer','Jump over the obstacles',
+         'Hop from mushroom to mushroom','Dodge the falling rocks',
+         'Throw at the coin of the named colour','Tap fast to lift the stone',
+         'True goes to ✓, false goes to ✗'],
+ wstory:['The neighbourhood looks calm, but a strange noise comes from the orchards. The first shard is here, guarded by a horned hedgehog.','The first shard is yours! The magic garden is open now: flowers taller than a person, mushrooms that bounce you high.','The garden blooms again. Ahead lies the mysterious forest, where the trees are so tall the sun never reaches the ground.','The forest guardian cleared the way. Now the mountain pass: narrow trails, hanging rocks and an icy wind.','You crossed the mountains! Below stands the ancient fortress, full of spikes and hidden gates.','The fortress is quiet and the third shard is back. Now the desert: nobody knows what hides under the sand.','The sand giant is beaten. At the desert\'s edge a cave mouth opened, and crystals glow inside.','You left the cave and the air turned cold. In the ice kingdom every step slips.','The ice melted and the sea appeared. Beyond the waves the next shard waits for you.','You crossed the sea! Ahead is the pirate island: plenty of treasure, and even more traps.','The island is behind you. Now the valley of volcanoes: the ground is hot and sparks fly in the air.','You came through the fire. Ahead lies the magic swamp, where every step needs thinking.','The swamp is behind you. The mechanical city turns its wheels, and everything moves exactly on time.','The city fell silent. The crystal palace shines, but the echo inside knows how to lie.','You climbed above the palace. Now the world of clouds: soft underfoot, but better not look down.','The clouds are behind you. In the tower of time, time behaves oddly - slow down and think.','The tower is done. In the realm of stars the sky is close, and every step leaves light.','The stars showed the way. Now the kingdom of shadows, where even your own shadow needs watching.','You passed the shadows! Dragon mountain is the hottest test before the last one.','Nineteen shards of twenty are yours. In the champions\' arena khan Zulmatbek waits himself. The final fight!'],
+ storyEnd:'The Star of Courage is whole again! Twenty worlds are joined, the roads are open and the magic creatures went home.\n\nThank you, Abdurahmon. You are a true champion now!',
+ colorNames:['Red','Blue','Green','Yellow','Purple'],
+ btnLift:'LIFT',btnThrow:'THROW',btnJump:'JUMP',
+ shareBtn:'Share',shareLvl:'I finished level %2 of "%1" with %3 stars! 🏆 Try it yourself:',shareMini:'I scored %2 in the "%1" mini game! 🎯 Beat that:',inviteGot:'+300 coins for joining through a friend! 🎁',inviteThanks:'+100 coins for inviting! 🤝',
  miRec:'NEW RECORD',miRes:'Result: %1 · Record: %2',miAgain:'Play again',points:'points',
  boboName:'Wise grandfather',gotIt:'Got it',
  story:'Long ago a "Star of Courage" held twenty magic worlds together. The wicked khan Zulmatbek broke it into 20 shards and hid them across the worlds. The roads closed and the magic creatures ran wild.\n\nAbdurahmon, this task is yours: travel every world, defeat its guardian and bring the shards back. Forward, with wit and courage!',
@@ -776,7 +817,7 @@ var DEF={st:{},un:0,cost:0,chest:0,seen:0,intro:0,xp:0,coins:0,cry:0,
   own:[0],ab:{sp:0,jp:0,st:0,sh:0,tr:0},inv:{key:0,feather:0,map:0},
   parts:{dop:-1,nim:-1,kam:-1,shi:-1,eti:-1},
   helper:-1,hel:[],daily:{idx:0,last:''},tasks:{day:'',p:[0,0,0,0],got:[0,0,0,0]},
-  set:{sfx:1,vib:1,tips:1,anim:1,voice:1,music:1,lang:'uz'},mini:{},time:0,plays:0,deaths:0,jumps:0,kills:0,thrown:0};
+  set:{sfx:1,vib:1,tips:1,anim:1,voice:1,music:1,lang:'uz'},mini:{},time:0,plays:0,deaths:0,jumps:0,kills:0,thrown:0,ref:{by:'',got:0,sent:0,day:''},ws:'',endSeen:0};
 var PROG=JSON.parse(JSON.stringify(DEF));
 try{var raw=localStorage.getItem('apolvon_v4');
   if(raw){var o=JSON.parse(raw);if(o&&typeof o==='object')for(var k in DEF)if(k in o)PROG[k]=o[k];}
@@ -784,7 +825,66 @@ try{var raw=localStorage.getItem('apolvon_v4');
     if(old){var p3=JSON.parse(old);if(p3){PROG.st=p3.st||{};PROG.un=p3.un||0;PROG.cost=p3.cost||0;
       PROG.chest=p3.chest||0;PROG.seen=p3.seen||0;}}}
 }catch(e){}
-function save(){try{localStorage.setItem('apolvon_v4',JSON.stringify(PROG));}catch(e){}}
+function save(){try{localStorage.setItem('apolvon_v4',JSON.stringify(PROG));}catch(e){}cloudSave(false);}
+
+/* ---- Telegram buluti: natija telefonda emas, akkauntda saqlanadi ----
+   CloudStorage bitta kalitga 4096 belgi beradi, shuning uchun 200 bosqich
+   yulduzi bitta qatorga ("0310...") siqib yoziladi. */
+var TGA=(window.Telegram&&Telegram.WebApp)||null;
+/* CloudStorage Bot API 6.9 dan boshlab bor; eski Telegramda chaqirmaymiz */
+var CSok=!!(TGA&&TGA.CloudStorage&&TGA.CloudStorage.setItem&&TGA.CloudStorage.getItem&&
+            (!TGA.isVersionAtLeast||TGA.isVersionAtLeast('6.9')));
+var CS=CSok?TGA.CloudStorage:null;
+/* cloudReady: bulutdagi nusxa o'qilgunicha hech narsa yozilmaydi — aks holda
+   yangi telefondagi bo'sh natija o'yinchining butun yutug'ini o'chirib yuboradi */
+var CKEY='prog1',cloudAt=0,cloudWait=false,cloudOn=false,cloudReady=false;
+function packProg(){
+  var s='',i;
+  for(i=0;i<200;i++)s+=String(Math.min(3,PROG.st[i]||0));
+  return JSON.stringify({v:1,st:s,un:PROG.un,cost:PROG.cost,chest:PROG.chest,seen:PROG.seen,
+    intro:PROG.intro,xp:PROG.xp,coins:PROG.coins,cry:PROG.cry,own:PROG.own,ab:PROG.ab,
+    inv:PROG.inv,parts:PROG.parts,helper:PROG.helper,hel:PROG.hel,daily:PROG.daily,
+    mini:PROG.mini,set:PROG.set,time:Math.round(PROG.time||0),plays:PROG.plays,
+    deaths:PROG.deaths,jumps:PROG.jumps,kills:PROG.kills,thrown:PROG.thrown,ref:PROG.ref,
+    ws:PROG.ws,endSeen:PROG.endSeen});
+}
+function unpackProg(o){
+  var st={},i,c;
+  if(typeof o.st==='string')for(i=0;i<o.st.length&&i<200;i++){c=+o.st.charAt(i);if(c)st[i]=c;}
+  var out={};for(var k in DEF)out[k]=(k in o)?o[k]:JSON.parse(JSON.stringify(DEF[k]));
+  out.st=st;return out;
+}
+function progScore(P){           /* qaysi nusxa ilgarilagan: yulduz, bosqich va tajriba bo'yicha */
+  var s=0,k;
+  if(typeof P.st==='string'){for(k=0;k<P.st.length;k++)s+=(+P.st.charAt(k)||0);}
+  else for(k in P.st)s+=P.st[k]||0;
+  return s*1000+(P.un||0)*100+Math.round((P.xp||0)/10);
+}
+function cloudSave(force){
+  if(!CS||!cloudReady){cloudWait=cloudWait||!!CS;return;}
+  var now=Date.now();
+  if(!force&&now-cloudAt<8000){cloudWait=true;return;}
+  cloudAt=now;cloudWait=false;
+  try{CS.setItem(CKEY,packProg(),function(){});}catch(e){}
+}
+setInterval(function(){if(cloudWait)cloudSave(true);},9000);
+function cloudLoad(){
+  if(!CS)return;
+  var done=function(){if(!cloudReady){cloudReady=true;if(cloudWait)cloudSave(true);}};
+  setTimeout(done,5000);                 /* javob kelmasa ham o'yin saqlashni boshlasin */
+  try{CS.getItem(CKEY,function(err,val){
+    if(err||!val){done();return;}
+    var o;try{o=JSON.parse(val);}catch(e){done();return;}
+    if(!o||typeof o!=='object'){done();return;}
+    cloudOn=true;
+    if(progScore(o)<=progScore(PROG)){cloudReady=true;cloudSave(true);return;}
+    var np=unpackProg(o);for(var k in DEF)PROG[k]=np[k];
+    cloudReady=true;cloudWait=false;
+    try{localStorage.setItem('apolvon_v4',JSON.stringify(PROG));}catch(e){}
+    applyLang();updHud();refreshTop();
+    if(curScr)go(curScr);
+  });}catch(e){}
+}
 function totalStars(){var s=0;for(var k in PROG.st)s+=PROG.st[k];return s;}
 function worldDone(w){for(var l=0;l<10;l++)if(!PROG.st[w*10+l])return false;return true;}
 function worldStars(w){var s=0;for(var l=0;l<10;l++)s+=(PROG.st[w*10+l]||0);return s;}
@@ -821,7 +921,13 @@ var SHOP=[{ic:'👕',price:300,kind:'cost',v:1},{ic:'👔',price:450,kind:'cost'
  {ic:'🎽',price:600,kind:'cost',v:3},{ic:'🥇',price:900,kind:'cost',v:4},
  {ic:'❄️',price:1100,kind:'cost',v:5},{ic:'🔥',price:1300,kind:'cost',v:6},
  {ic:'🐲',price:1600,kind:'cost',v:7},{ic:'🌷',price:1900,kind:'cost',v:8},
- {ic:'🚀',price:2200,kind:'cost',v:9},{ic:'🪶',price:150,kind:'feather',v:3},
+ {ic:'🚀',price:2200,kind:'cost',v:9},
+ {ic:'⚔️',price:2400,kind:'cost',v:10},{ic:'🩺',price:2600,kind:'cost',v:11},
+ {ic:'🐎',price:2800,kind:'cost',v:12},{ic:'🎒',price:3000,kind:'cost',v:13},
+ {ic:'🧣',price:3300,kind:'cost',v:14},{ic:'⚓',price:3600,kind:'cost',v:15},
+ {ic:'🚒',price:3900,kind:'cost',v:16},{ic:'🤖',price:4200,kind:'cost',v:17},
+ {ic:'🌙',price:4600,kind:'cost',v:18},{ic:'👑',price:5000,kind:'cost',v:19},
+ {ic:'🪶',price:150,kind:'feather',v:3},
  {ic:'🗺️',price:250,kind:'map',v:1}];
 
 /* ---- daily tasks ---- */
@@ -844,6 +950,7 @@ var SPR=['h0_parts','star','apple','heart','coin','stone','gift','giftopen','hel
          'foe4_a','foe4_b','foe4_dead','foe5_a','foe5_b','foe5_dead',
          'foe6_a','foe6_b','foe6_dead','saw','fire1','fire2','rock',
          'tunnel','tunout','coinp','flag_a','flag_b','ob1','ob2','ob3',
+         'ic_abacus','ic_hurdle','ic_palette','ic_truefalse',
          'ic_train','ic_mini','ic_trophy','ic_book','ic_map','ic_friends',
          'ic_home','ic_rank','ic_shirt','ic_muscle','ic_bag','ic_paw',
          'ic_crystal','ic_gear','ic_cal','ic_shop','ic_lock','ic_boy'];
@@ -1222,7 +1329,7 @@ var ICOMAP={'🏋️':'ic_train','🎯':'ic_mini','🏆':'ic_trophy','📖':'ic_
  '🏠':'ic_home','📊':'ic_rank','👕':'ic_shirt','💪':'ic_muscle','🎒':'ic_bag','🐾':'ic_paw',
  '💎':'ic_crystal','⚙️':'ic_gear','📋':'ic_cal','🛒':'ic_shop','🔒':'ic_lock','🧒':'ic_boy',
  '⭐':'star','🪙':'coin','💰':'coin','🎁':'gift','🪨':'stone','🛡️':'helmet','🔑':'key','❤️':'heart',
- '🧩':'key'};   /* characters stay as emoji in list rows: a squeezed sprite reads badly at 28px */
+ '🍄':'mush','🧩':'key','🧮':'ic_abacus','🚧':'ic_hurdle','🎨':'ic_palette','✅':'ic_truefalse'};   /* characters stay as emoji in list rows: a squeezed sprite reads badly at 28px */
 function ICO(e){var k=ICOMAP[e];
   return k?('<img class="ico" src="assets/'+k+'.png" alt="">'):e;}
 
@@ -1283,7 +1390,7 @@ function go(s){
   if(s==='worlds')buildMap();
   if(s==='polvon')buildPolvon(pvTab);
   if(s==='gifts')buildGifts(gfTab);
-  if(s==='rating')buildRating();
+  if(s==='rating'){buildRating();lbLoad(false);}
   if(s==='ach')buildAch();
   if(s==='diary')buildDiary();
   if(s==='settings')buildSettings();
@@ -1331,14 +1438,46 @@ $('playBtn').onclick=function(){
     go('story');return;}
   voice('go',1);start(Math.floor(PROG.un/10),PROG.un%10);
 };
-$('storyOk').onclick=function(){voice('motto',1);start(0,0);};
-$('inviteBtn').onclick=function(){
-  var link='https://t.me/share/url?url='+encodeURIComponent(T('inviteTxt'));
-  var done=false;
-  try{if(tg&&tg.openTelegramLink){tg.openTelegramLink(link);done=true;}}catch(e){}
-  if(!done){try{navigator.clipboard.writeText(link);}catch(e){}}
-  say(T('inviteSay'));buzz('medium');
+$('storyOk').onclick=function(){
+  if(storyEnd){storyEnd=false;go('home');return;}
+  voice('motto',1);
+  var ps=pendStart;pendStart=null;
+  if(ps)start(ps[0],ps[1]);else start(0,0);
 };
+/* ---------- ulashish va do'st taklifi ---------- */
+var BOTLINK='https://t.me/abdurahmon_polvon_bot/play';
+function tgUser(){return (TGA&&TGA.initDataUnsafe&&TGA.initDataUnsafe.user)||null;}
+function inviteLink(){var u=tgUser();return BOTLINK+(u&&u.id?('?startapp=ref'+u.id):'');}
+function shareTo(url,text){
+  var l='https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(text);
+  var done=false;
+  try{if(TGA&&TGA.openTelegramLink){TGA.openTelegramLink(l);done=true;}}catch(e){}
+  if(!done){try{window.open(l,'_blank');done=true;}catch(e){}}
+  if(!done){try{navigator.clipboard.writeText(text+' '+url);}catch(e){}}
+  buzz('medium');
+}
+$('inviteBtn').onclick=function(){
+  shareTo(inviteLink(),T('inviteTxt'));
+  var d=today();
+  if(PROG.ref.day!==d){            /* kuniga bir marta taklif uchun mukofot */
+    PROG.ref.day=d;PROG.ref.sent=(PROG.ref.sent||0)+1;
+    addCoins(100);save();refreshTop();say(T('inviteThanks'));
+  }else say(T('inviteSay'));
+};
+var shareWhat=null;                /* natija ekranidagi "Ulashish" nimani ulashadi */
+$('rShare').onclick=function(){
+  shareTo(inviteLink(),shareWhat||T('inviteTxt'));
+};
+function checkRef(){               /* do'st havolasi orqali kirgan yangi o'yinchiga sovg'a */
+  var sp=(TGA&&TGA.initDataUnsafe&&TGA.initDataUnsafe.start_param)||'';
+  var m=/^ref(\d{3,})$/.exec(String(sp));
+  if(!m)return;
+  var u=tgUser();
+  if(u&&String(u.id)===m[1])return;          /* o'zini o'zi taklif qilmasin */
+  if(PROG.ref.by||PROG.ref.got)return;
+  PROG.ref.by=m[1];PROG.ref.got=1;addCoins(300);save();refreshTop();
+  setTimeout(function(){say(T('inviteGot'));blip(780,.1);blip(990,.16);},1400);
+}
 
 /* ---------- worlds ---------- */
 function buildMap(){
@@ -1421,7 +1560,8 @@ function buildPolvon(t){
       var d=document.createElement('button');
       d.className='cc'+(i===PROG.cost?' sel':'')+(own?'':' lk');
       var src=(i===0&&PROG.cost===0)?heroSrc('win'):('assets/'+c.k+'_win.png');
-      d.innerHTML='<img src="'+src+'" alt=""><span>'+c.n+'</span>'+
+      var cn=(T('costNames')||[])[i]||c.n;
+      d.innerHTML='<img src="'+src+'" alt=""><span>'+cn+'</span>'+
         (own?'':'<em>'+T('inShop')+'</em>');
       d.onclick=function(){
         if(!own){say(T('shopSay'));go('gifts');gfTab=2;buildGifts(2);return;}
@@ -1596,6 +1736,39 @@ function obPush(){
   OB.last=k;
   try{var p=OB.db.doc('scores/'+OB.uid).set(rec);if(p&&p.catch)p.catch(function(){});}catch(e){}
 }
+/* ---- Telegram reytingi ----
+   LBURL bo'sh bo'lsa reyting ko'rinmaydi. To'ldirilsa, o'yin Cloudflare
+   Workerga ball yuboradi va eng yaxshi 20 talikni ko'rsatadi. */
+var LBURL='';
+var LB={rows:[],uid:0,state:'off',last:'',at:0};
+function lbOn(){return !!LBURL&&!!(TGA&&TGA.initData);}
+function lbPush(){
+  if(!lbOn())return;
+  var rec={xp:PROG.xp|0,st:totalStars(),lv:lvlDone(),fr:frags(),rk:rank()};
+  var k=[rec.xp,rec.st,rec.lv,rec.fr].join(',');
+  if(k===LB.last)return;
+  LB.last=k;
+  try{
+    fetch(LBURL.replace(/\/$/,'')+'/score',{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({initData:TGA.initData,xp:rec.xp,st:rec.st,lv:rec.lv,fr:rec.fr,rk:rec.rk})
+    }).then(function(r){return r.json();}).then(function(d){
+      if(d&&d.ok&&d.id)LB.uid=d.id;
+    }).catch(function(){});
+  }catch(e){}
+}
+function lbLoad(force){
+  if(!lbOn())return;
+  if(!force&&Date.now()-LB.at<20000)return;
+  LB.at=Date.now();
+  if(LB.state==='off')LB.state='wait';
+  try{
+    fetch(LBURL.replace(/\/$/,'')+'/top').then(function(r){return r.json();}).then(function(d){
+      LB.rows=(d&&d.rows)||[];LB.state='on';
+      if(curScr==='rating')obDraw();
+    }).catch(function(){LB.state='err';if(curScr==='rating')obDraw();});
+  }catch(e){LB.state='err';}
+}
 function obDraw(){
   var l=$('obList'),n=$('obNote'),hd=$('obHead');
   if(!l)return;
@@ -1603,10 +1776,32 @@ function obDraw(){
   /* inside Telegram there is no board at all: show nothing instead of an
      empty heading with an explanation under it */
   var canRank=!!(window.claude&&claude.use);
-  if(hd)hd.style.display=canRank?'':'none';
-  l.style.display=canRank?'':'none';
-  n.style.display=canRank?'':'none';
-  if(!canRank){n.textContent='';return;}
+  var show=canRank||lbOn();
+  if(hd)hd.style.display=show?'':'none';
+  l.style.display=show?'':'none';
+  n.style.display=show?'':'none';
+  if(!show){n.textContent='';return;}
+  if(!canRank){                      /* Telegram ichidagi reyting */
+    if(LB.state==='wait'||LB.state==='off'){n.textContent=T('obWait');lbLoad(false);return;}
+    if(LB.state==='err'){n.textContent=T('obNone');return;}
+    if(!LB.rows.length){n.textContent=T('obEmpty');return;}
+    n.textContent=T('obNote');
+    LB.rows.forEach(function(r,i){
+      var mine=(String(r.id)===String(LB.uid));
+      var d=document.createElement('div');d.className='it'+(mine?' me':'');
+      var ps=document.createElement('span');
+      ps.className='pos'+(i<3?' p'+(i+1):'');ps.textContent=String(i+1);
+      var gr=document.createElement('span');gr.className='gr';
+      var bb=document.createElement('b');
+      bb.textContent=mine?T('obYou'):(r.nm||T('obAnon'));   /* ism — matn, hech qachon markup emas */
+      var sm=document.createElement('small');
+      sm.textContent=RANK(Math.max(0,Math.min(9,r.rk|0)))+' · ⭐ '+(r.st|0)+' · '+(r.lv|0)+'/200';
+      gr.appendChild(bb);gr.appendChild(sm);
+      var rt=document.createElement('span');rt.className='rt';rt.textContent=(r.xp|0)+' XP';
+      d.appendChild(ps);d.appendChild(gr);d.appendChild(rt);
+      l.appendChild(d);});
+    return;
+  }
   if(OB.state==='wait'){n.textContent=T('obWait');return;}
   if(OB.state!=='on'){n.textContent=T('obNone');return;}
   if(!OB.rows.length){n.textContent=T('obEmpty');return;}
@@ -1871,7 +2066,7 @@ var CHEER=['Barakalla!','Ofarin!','Sen uddalading!','Olg‘a!','Ajoyib!'];
 function fire(){
   if(state!=='play'||stones<=0)return;
   stones--;PROG.thrown++;task(3,1);updHud();
-  if(MODE==='aim'||MODE==='math')      /* nishonlar tepada turadi: tosh yuqoriga otiladi */
+  if(isThrow(MODE))                    /* nishonlar tepada turadi: tosh yuqoriga otiladi */
     shots.push({x:p.x+p.w/2+p.face*8,y:p.y+10,vx:p.face*20,vy:-800});
   else
     shots.push({x:p.x+p.w/2+p.face*12,y:p.y+10,vx:p.face*350,vy:-150});
@@ -2226,7 +2421,25 @@ function step(dt){
 
 /* ============ Flow ============ */
 var MODE='story';                       /* story | train | aim | rain | endless */
+var pendStart=null,storyEnd=false;
+function wsSeen(w){return String(PROG.ws||'').charAt(w)==='1';}
+function wsMark(w){
+  var a=String(PROG.ws||'').split('');
+  while(a.length<20)a.push('0');
+  a[w]='1';PROG.ws=a.join('');save();
+}
+function showStory(txt,isEnd){
+  storyEnd=!!isEnd;
+  $('storyTxt').textContent=txt;
+  $('bobo').src='assets/bobo_'+(isEnd?'c':'a')+'.png';
+  go('story');
+}
 function start(w,l){
+  /* yangi olamga birinchi kirganda Dono bobo hikoyani aytib beradi */
+  if(l===0&&!wsSeen(w)){
+    var tx=(T('wstory')||[])[w];
+    if(tx){wsMark(w);pendStart=[w,l];showStory(tx,false);return;}
+  }
   MODE='story';padFor('story');buildLevel(w,l);
   stones+=abLvl('st')*3;
   if(PROG.helper===2&&lives<5)lives++;                  /* kichkina ajdarho */
@@ -2266,15 +2479,19 @@ function endLevel(won){
     ?(cl===9?tf('resFrag',cw2+1,score):tf('resStars',score,LV.total))
     :tf('resRetry',score);
   $('rRew').textContent=rw;
+  shareWhat=won?tf('shareLvl',WN(cw2),cl+1,st):null;
+  $('rShare').style.display=won?'':'none';
   voice(won?(cl===9?'world':(st>=3?'bravo':'task')):'retry',1);
   var nx=$('rNext'),hasNext=id<199;
   nx.textContent=won?(hasNext?T('resNext'):T('resFromStart')):T('resAgain');
   nx.onclick=function(){
     if(!won){start(cw2,cl);return;}
-    if(!hasNext){start(0,0);return;}
+    if(!hasNext){                      /* oxirgi boss yengildi — sarguzasht yakuni */
+      if(!PROG.endSeen){PROG.endSeen=1;save();voice('world',1);showStory(T('storyEnd'),true);return;}
+      start(0,0);return;}
     var nl=cl+1,nw=cw2;if(nl>9){nl=0;nw++;}
     start(nw,nl);};
-  save();obPush();go('result');
+  save();obPush();lbPush();go('result');
 }
 $('rMenu').onclick=function(){go(MODE==='story'?'worlds':'minis');};
 $('back').onclick=function(){state='menu';go(MODE==='story'?'worlds':'minis');};
@@ -2325,7 +2542,9 @@ $('trStart').onclick=function(){
 
 /* ---------- mini games ---------- */
 var MINIS=[{k:'aim',ic:'🎯'},{k:'rain',ic:'🪙'},{k:'endless',ic:'♾️'},
-           {k:'math',ic:'🧮'},{k:'jump',ic:'🏃'}];
+           {k:'math',ic:'🧮'},{k:'jump',ic:'🚧'},{k:'mush',ic:'🍄'},
+           {k:'rock',ic:'🪨'},{k:'color',ic:'🎨'},{k:'lift',ic:'💪'},{k:'tf',ic:'✅'}];
+function isThrow(m){return m==='aim'||m==='math'||m==='color'||m==='tf';}
 function buildMinis(){
   var l=$('miList');l.innerHTML='';
   MINIS.forEach(function(m,mi2){
@@ -2338,18 +2557,20 @@ function buildMinis(){
     l.appendChild(d);});
 }
 var miniT=0,miniScore=0,targets=[],coinsFall=[],obs=[],mq=null,obSp=0,prevJ=false,miniScroll=0;
+var mushA=[],rocks=[],liftP=0,liftN=0,liftUp=0,miniLives=3;
 /* har bir o'yinda faqat kerakli tugmalar ko'rinsin, katta tugma esa asosiy harakatni bajarsin */
 function padFor(k){
-  var thr=(k==='aim'||k==='math'),
+  var thr=isThrow(k),
       big=$('jump'),st=$('throw'),arrows=$('left').parentNode;
   big.textContent=thr?T('btnThrow'):T('btnJump');
   big.style.fontSize=(big.textContent.length>5)?'16px':'';   /* БРОСОК ham sig'sin */
-  big.style.display=(k==='rain')?'none':'';
-  st.style.display=(k==='rain'||k==='jump')?'none':'';
-  arrows.style.visibility=(k==='jump')?'hidden':'';
+  if(k==='lift')big.textContent=T('btnLift');
+  big.style.display=(k==='rain'||k==='rock')?'none':'';
+  st.style.display=(thr)?'':'none';
+  arrows.style.visibility=(k==='jump'||k==='lift')?'hidden':'';
 }
 function startMini(k){
-  prevJ=false;miniScroll=0;
+  prevJ=false;miniScroll=0;mushA=[];rocks=[];liftP=0;liftN=0;liftUp=0;miniLives=3;
   MODE=k;miniT=45;miniScore=0;targets=[];coinsFall=[];obs=[];mq=null;obSp=0;
   (function(){var ii=0;MINIS.forEach(function(m,j){if(m.k===k)ii=j;});
     $('lvlTag').textContent=T('miNames')[ii];})();
@@ -2393,6 +2614,8 @@ function endMini(){
   $('rStars').textContent=rec?('🏅 '+T('miRec')):'';
   $('rText').textContent=tf('miRes',val+(k==='endless'?' m':' '+T('points')),(PROG.mini[k]||0));
   $('rRew').textContent='🪙 +'+coins;
+  shareWhat=tf('shareMini',T('miNames')[mi3],val);
+  $('rShare').style.display=val>0?'':'none';
   $('rNext').textContent=T('miAgain');
   $('rNext').onclick=function(){startMini(k);};
   go('result');
@@ -2418,12 +2641,63 @@ function mathNew(){
     targets.push({x:40+i*((viewW-80)/2),y:GY-250+Math.random()*70,n:vals[i],
                   vy:(Math.random()<.5?-1:1)*(18+Math.random()*20),hit:0,bad:0});
 }
+var COLHEX=['#e2574c','#3d7fd6','#49a860','#edb42f','#8b5bb8'];
+function colorNew(){            /* aytilgan rangdagi tangani topish */
+  var names=T('colorNames'),n=names.length;
+  var pick=[],i,j;
+  while(pick.length<3){j=Math.floor(Math.random()*n);if(pick.indexOf(j)<0)pick.push(j);}
+  var ans=pick[Math.floor(Math.random()*3)];
+  mq={txt:names[ans],ans:ans,kind:'color'};
+  targets=[];
+  for(i=0;i<3;i++)
+    targets.push({x:46+i*((viewW-92)/2),y:GY-250+Math.random()*60,n:pick[i],
+                  col:COLHEX[pick[i]],vy:(Math.random()<.5?-1:1)*(16+Math.random()*18),bad:0});
+}
+function tfNew(){               /* to'g'ri yoki noto'g'ri */
+  var a2=2+Math.floor(Math.random()*12),b2=2+Math.floor(Math.random()*12);
+  var op=Math.random()<0.5?'+':'\u00d7';
+  var real=(op==='+')?(a2+b2):(a2*b2);
+  var ok=Math.random()<0.5;
+  var shown=ok?real:(real+(Math.random()<0.5?-1:1)*(1+Math.floor(Math.random()*4)));
+  if(shown<0)shown=real+2;
+  mq={txt:a2+' '+op+' '+b2+' = '+shown,ans:ok?1:0,kind:'tf'};
+  targets=[{x:viewW*0.3,y:GY-215,n:1,mark:'\u2713',col:'#49a860',vy:14,bad:0},
+           {x:viewW*0.7,y:GY-215,n:0,mark:'\u2717',col:'#e2574c',vy:-14,bad:0}];
+}
+function colStep(dt){           /* color va tf uchun umumiy: nishonlar tebranadi, tosh uriladi */
+  var i;
+  for(i=0;i<targets.length;i++){var t3=targets[i];
+    t3.y+=t3.vy*dt;
+    if(t3.y<GY-268||t3.y>GY-150)t3.vy*=-1;
+    if(t3.bad>0)t3.bad-=dt;}
+  for(var si=shots.length-1;si>=0;si--){var sh3=shots[si];
+    sh3.vy+=1100*dt;sh3.x+=sh3.vx*dt;sh3.y+=sh3.vy*dt;
+    var gone=(sh3.y>GY||sh3.x<-40||sh3.x>viewW+40);
+    for(var k4=0;k4<targets.length;k4++){var t4=targets[k4];
+      if(Math.abs(sh3.x-t4.x)<32&&Math.abs(sh3.y-t4.y)<32){
+        gone=true;
+        if(t4.n===mq.ans){miniScore+=10;blip(760,.09);blip(1020,.13);buzz('medium');
+          if(mq.kind==='color')colorNew();else tfNew();}
+        else{miniScore=Math.max(0,miniScore-4);t4.bad=0.5;
+          blip(200,.14,'sawtooth');buzz('heavy');}
+        break;}}
+    if(gone)shots.splice(si,1);}
+}
 function stepMini(dt){
   miniT-=dt;
   if(miniT<=0){endMini();return;}
-  if(MODE==='aim'||MODE==='math'){     /* katta tugma shu o'yinlarda tosh otadi */
+  if(isThrow(MODE)){                   /* katta tugma shu o'yinlarda tosh otadi */
     if(K.j&&!prevJ)fire();
     prevJ=K.j;
+  }
+  if(MODE==='lift'){                   /* tugmani tez bosib tosh ko'tarish */
+    if(K.j&&!prevJ){liftP+=1;blip(300+liftP*14,.05,'square');}
+    prevJ=K.j;
+    if(liftUp>0){liftUp-=dt;if(liftUp<0)liftUp=0;}
+    var need=8+liftN*2;
+    if(liftP>=need){liftN++;liftP=0;liftUp=1.1;miniScore+=10;
+      blip(760,.1);blip(1020,.16);buzz('medium');}
+    else if(liftUp<=0&&liftP>0&&Math.random()<dt*1.4)liftP-=1;   /* sekinlashsa pastga tushadi */
   }
   if(p.hurt>0)p.hurt-=dt;              /* bo'lmasa bir marta urilgach shu holatda qotib qoladi */
   if(p.inv>0)p.inv-=dt;
@@ -2432,7 +2706,20 @@ function stepMini(dt){
   if(dir)p.face=dir;
   p.walk=(dir||MODE==='jump')?p.walk+dt*10:0;   /* to'siq o'yinida joyida yuguradi */
   if(p.x<10)p.x=10;if(p.x>viewW-38)p.x=viewW-38;
-  if(MODE==='jump'){
+  if(MODE==='mush'){               /* qahramon to'xtovsiz sakraydi, o'yinchi chap-o'ngga boshqaradi */
+    p.vy+=GRAV*dt;p.y+=p.vy*dt;
+    if(p.y>=GY-p.h){
+      p.y=GY-p.h;p.on=true;
+      var onM=null,mi5;
+      for(mi5=0;mi5<mushA.length;mi5++)
+        if(Math.abs(mushA[mi5].x-(p.x+14))<34){onM=mushA[mi5];break;}
+      if(onM){p.vy=-JUMP*1.05;miniScore+=10;onM.sq=0.35;
+              blip(660,.09);blip(880,.13);buzz('light');}
+      else{p.vy=-JUMP*0.52;blip(260,.06,'square');}
+      p.on=false;
+    }
+    p.walk=0;
+  }else if(MODE==='jump'){
     p.x=92;p.vx=0;                   /* chap chekkadagi daraxtdan nariroq tursin */
     if(K.j&&p.on){p.vy=-JUMP*0.82;p.on=false;blip(440,.09,'square');buzz('light');}
     p.vy+=GRAV*dt;p.y+=p.vy*dt;
@@ -2484,6 +2771,33 @@ function stepMini(dt){
       if(!ob.hit&&Math.abs((ob.x)-(p.x+14))<26&&(p.y+p.h)>(GY-ob.h+6)){
         ob.hit=1;miniScore=Math.max(0,miniScore-5);
         blip(180,.16,'sawtooth');buzz('heavy');p.hurt=0.5;}}
+  }else if(MODE==='mush'){
+    var msp=150+(45-miniT)*4;
+    if(!mushA.length||mushA[mushA.length-1].x<viewW-110)
+      if(Math.random()<dt*2.6)mushA.push({x:viewW+40,sq:0});
+    for(var mu=mushA.length-1;mu>=0;mu--){var mo=mushA[mu];
+      mo.x-=msp*dt;if(mo.sq>0)mo.sq-=dt;
+      if(mo.x<-60)mushA.splice(mu,1);}
+  }else if(MODE==='rock'){
+    lives=miniLives;
+    if(Math.random()<dt*(2.2+(45-miniT)*0.06))
+      rocks.push({x:24+Math.random()*(viewW-56),y:cam.y-30,v:170+Math.random()*150,hit:0});
+    for(var rk=rocks.length-1;rk>=0;rk--){var ro=rocks[rk];
+      ro.y+=ro.v*dt;
+      if(ro.y>GY+6){rocks.splice(rk,1);miniScore+=2;continue;}
+      if(!ro.hit&&p.inv<=0&&Math.abs(ro.x-(p.x+14))<26&&Math.abs(ro.y-(p.y+20))<28){
+        ro.hit=1;miniLives--;lives=miniLives;p.hurt=0.6;p.inv=1.2;
+        blip(180,.18,'sawtooth');buzz('heavy');
+        if(miniLives<=0){endMini();return;}
+      }}
+  }else if(MODE==='color'){
+    if(!mq)colorNew();
+    colStep(dt);
+  }else if(MODE==='tf'){
+    if(!mq)tfNew();
+    colStep(dt);
+  }else if(MODE==='lift'){
+    p.x=viewW/2-14;p.vx=0;
   }else{
     if(Math.random()<dt*3.4)coinsFall.push({x:20+Math.random()*(viewW-50),y:cam.y-20,v:110+Math.random()*130,bad:Math.random()<0.18});
     for(var c2=coinsFall.length-1;c2>=0;c2--){var cf=coinsFall[c2];
@@ -2534,6 +2848,26 @@ function drawMini(){
       ctx.globalAlpha=ob2.hit?0.45:1;
       img(IMG['ob'+ob2.k],ob2.x,GY+2,ob2.h+12,false);
       ctx.globalAlpha=1;}
+  }else if(MODE==='mush'){
+    for(var mm=0;mm<mushA.length;mm++){var mo2=mushA[mm];
+      var sq=mo2.sq>0?mo2.sq:0;
+      img(IMG.mush,mo2.x,GY+4,46-sq*26,false);}
+  }else if(MODE==='rock'){
+    for(var rr=0;rr<rocks.length;rr++)img(IMG.stone,rocks[rr].x,rocks[rr].y+14,34,false);
+  }else if(MODE==='color'||MODE==='tf'){
+    for(var ci3=0;ci3<targets.length;ci3++){var t5=targets[ci3];
+      ctx.save();
+      ctx.beginPath();ctx.arc(t5.x,t5.y,27,0,7);
+      ctx.fillStyle=t5.bad>0?'#9b9b9b':t5.col;ctx.fill();
+      ctx.lineWidth=5;ctx.strokeStyle='rgba(255,253,248,.92)';ctx.stroke();
+      if(t5.mark){ctx.font='800 30px Fredoka, sans-serif';ctx.textAlign='center';
+        ctx.fillStyle='#fffdf8';ctx.fillText(t5.mark,t5.x,t5.y+11);}
+      ctx.restore();}
+    for(var s6=0;s6<shots.length;s6++)img(IMG.stone,shots[s6].x,shots[s6].y+9,18,false);
+  }else if(MODE==='lift'){
+    var need2=8+liftN*2,fr=Math.max(0,Math.min(1,liftP/need2));
+    var sy=GY-66-fr*86-(liftUp>0?30:0);
+    img(IMG.stone,p.x+14,sy,54,false);
   }else{
     for(var c3=0;c3<coinsFall.length;c3++){var cf=coinsFall[c3];
       img(IMG[cf.bad?'spike':'coin'],cf.x,cf.y+15,30,false);}
@@ -2544,12 +2878,21 @@ function drawMini(){
   ctx.font='700 20px Fredoka, sans-serif';ctx.textAlign='center';
   ctx.lineWidth=5;ctx.strokeStyle='#fffdf8';ctx.fillStyle='#4a3b2f';
   var txt=Math.ceil(miniT)+' s   ·   '+miniScore+' '+T('points');
-  var ty2=(MODE==='math')?70:92;
+  var ty2=(MODE==='math'||MODE==='color'||MODE==='tf')?70:92;
   ctx.strokeText(txt,viewW/2,ty2);ctx.fillText(txt,viewW/2,ty2);
-  if(MODE==='math'&&mq){
+  if((MODE==='math'||MODE==='color'||MODE==='tf')&&mq){
     ctx.font='800 27px Fredoka, sans-serif';
-    ctx.lineWidth=6;ctx.strokeStyle='#fffdf8';ctx.fillStyle='#2f6f7e';
+    ctx.lineWidth=6;ctx.strokeStyle='#fffdf8';
+    ctx.fillStyle=(MODE==='color')?(COLHEX[mq.ans]||'#2f6f7e'):'#2f6f7e';
     ctx.strokeText(mq.txt,viewW/2,112);ctx.fillText(mq.txt,viewW/2,112);}
+  if(MODE==='lift'){
+    var nd=8+liftN*2,fr2=Math.max(0,Math.min(1,liftP/nd));
+    ctx.fillStyle='rgba(255,253,248,.85)';
+    ctx.fillRect(viewW/2-70,120,140,14);
+    ctx.fillStyle='#f6b93b';ctx.fillRect(viewW/2-68,122,136*fr2,10);
+    ctx.font='700 18px Fredoka, sans-serif';ctx.textAlign='center';
+    ctx.lineWidth=4;ctx.strokeStyle='#fffdf8';ctx.fillStyle='#4a3b2f';
+    ctx.strokeText(liftN+' \u00d7',viewW/2,156);ctx.fillText(liftN+' \u00d7',viewW/2,156);}
 }
 
 /* ============ Weather ============
@@ -2839,7 +3182,8 @@ function menuTick(dt){
   if(state==='play'){PROG.time+=dt;saveT+=dt;if(saveT>20){saveT=0;save();}}
 }
 /* the one-screen games run their own step and draw */
-function isMini(m){return m==='aim'||m==='rain'||m==='math'||m==='jump';}
+/* 'endless' oddiy bosqich siklida ishlaydi, qolgan mini-o'yinlar o'zinikida */
+function isMini(m){return m!=='story'&&m!=='train'&&m!=='endless';}
 function loop(ts){
   var dt=(ts-last)/1000;last=ts;
   if(!(dt>0))dt=0.016;
@@ -2855,7 +3199,7 @@ function loop(ts){
   menuTick(dt);
   requestAnimationFrame(loop);
 }
-LV=genLevel(0,0);updHud();checkDay();applyLang();
+LV=genLevel(0,0);updHud();checkDay();applyLang();cloudLoad();checkRef();
 if(!PROG.intro){
   SCR.forEach(function(n){$(n).classList.add('hide');});
   $('top').classList.add('hide');$('nav').classList.add('hide');$('intro').classList.remove('hide');
