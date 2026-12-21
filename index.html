@@ -1106,7 +1106,7 @@ function genLevel(w,l){
       var pxx=Math.round(s.x+13+R()*(s.w-pw-26));
       var pyy=Math.round(s.y-(92+R()*36));
       var mv=null;
-      if(has(w,'mplat')&&role>=1&&R()<0.3+d*0.26){
+      if((has(w,'mplat')||(w===0&&role>=5))&&role>=1&&R()<0.3+d*0.26){
         mv=(R()<0.5)?{ax:0,r:60+R()*60,sp:0.5+R()*0.4,ph:R()*6}:{ax:1,r:40+R()*40,sp:0.5+R()*0.35,ph:R()*6};
       }
       var cr=(has(w,'crumble')&&role>=1&&!mv&&R()<0.4);
@@ -1147,7 +1147,7 @@ function genLevel(w,l){
     }
 
   /* bounce mushrooms */
-    if(has(w,'mush')&&role>=1&&R()<0.35){
+    if((has(w,'mush')||(w===0&&role>=6))&&role>=1&&R()<0.35){
       MU.push({x:Math.round(s.x+30+R()*Math.max(10,s.w-70)),y:s.y-26,w:38,h:26,t:0});
     }
   }
