@@ -1115,7 +1115,7 @@ function genLevel(w,l){
       P.push(pl);own.push(pl);
     }
     /* spikes - never under a platform, where the jump over them would be blocked */
-    if(has(w,'spike')&&role>=1&&R()<0.52+d*0.34&&s.w>240){
+    if(((has(w,'spike')&&role>=1)||(w===0&&role>=3))&&R()<0.52+d*0.34&&s.w>240){
       for(var tryi=0;tryi<6;tryi++){
         var hx=Math.round(s.x+60+R()*(s.w-150)),clear=true;
         for(var oi=0;oi<own.length;oi++){var pl2=own[oi];
@@ -1172,6 +1172,8 @@ function genLevel(w,l){
   }
   /* foes */
   var nf=3+Math.round(d*17)+(role===3?5:0)+(role===6?4:0)+(role===7?3:0)+(role===8?6:0);
+  /* the first two worlds get enough foes for the length of the route, not three per screen */
+  if(w<=2)nf=Math.max(nf,Math.round(len/400)+1);
   var types=W[w].foes;
   for(var f=0;f<nf;f++){
     var s2=G[1+Math.floor(R()*(G.length-2))];
@@ -1179,6 +1181,8 @@ function genLevel(w,l){
     var rg=50+R()*Math.min(130,s2.w-120);
     var fx=Math.round(s2.x+30+R()*Math.max(10,s2.w-rg-60));
     var ty=types[Math.floor(R()*types.length)];
+    /* first world: frogs join the walkers from level 3, so it is not one kind of enemy all the way */
+    if(w===0&&role>=2&&R()<0.35)ty=5;
     if(ty===2)F.push({t:2,x:fx,y:s2.y-170-R()*60,w:34,h:28,x0:fx,x1:fx+rg+70,d:1,dead:0,b:R()*6});
     else if(ty===4)      /* monkey: holds its ground and lobs stones at you */
       F.push({t:4,x:fx,y:s2.y-34,w:32,h:34,x0:fx,x1:fx+Math.min(rg,70),d:1,dead:0,b:0,
@@ -1191,7 +1195,7 @@ function genLevel(w,l){
     else F.push({t:ty,x:fx,y:s2.y-(ty?30:32),w:34,h:ty?30:32,x0:fx,x1:fx+rg,d:1,dead:0,b:0});
   }
   /* crows: they patrol high and dive at you */
-  var nc=(w>=1&&role>=1)?(1+Math.round(d*6)+(role>=6?2:0)):0;
+  var nc=((w>=1&&role>=1)||(w===0&&role>=3))?(1+Math.round(d*6)+(role>=6?2:0)):0;
   for(var ci=0;ci<nc;ci++){
     var cs=G[1+Math.floor(R()*(G.length-2))];
     if(!cs)continue;
