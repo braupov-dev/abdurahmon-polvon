@@ -508,7 +508,7 @@ uz:{
  story:"Qadim zamonlarda yigirmata sehrli olamni birlashtirib turgan «Jasorat yulduzi» bo'lgan. Yovuz Zulmatbek xon uni 20 bo'lakka bo'lib, har bir olamga yashirdi. Endi yo'llar yopildi, sehrli mavjudotlar nazoratdan chiqdi.\n\nAbdurahmon polvon, bu vazifa senga: har bir olamni kez, qo'riqchisini yeng va yulduz bo'laklarini qaytar. Aql va jasorat bilan olg'a!",
  resWin:'%1-%2 bosqich tugadi!',resBoss:'%1 yengildi!',resLose:"Mag'lubiyat",
  resStars:'Yulduzlar: %1 / %2',resFrag:"Jasorat yulduzining %1-bo'lagi qo'lga kiritildi! ⭐ %2",
- resRetry:"Yulduzlar: %1. Yana urinib ko'ring!",
+ resRetry:"Yulduzlar: %1. Yana urinib ko'ring!",resNoHit:"Uchinchi yulduz uchun shu bosqichda zarba yemasdan o'ting.",
  resNext:'Keyingi bosqich',resFromStart:'Boshidan',resAgain:'Qaytadan',toMap:'Xarita',
  ranks:['Kichkina polvon','Yosh sayohatchi','Chaqqon polvon','Jasur polvon','Mergan polvon',
         'Mohir sayohatchi','Xazinalar ustasi','Qahramon polvon','Buyuk bahodir','Afsonaviy polvon'],
@@ -645,7 +645,7 @@ ru:{
  story:'В давние времена двадцать волшебных миров соединяла «Звезда отваги». Злой хан Зулматбек разбил её на 20 осколков и спрятал в разных мирах. Дороги закрылись, волшебные существа вышли из-под контроля.\n\nАбдурахмон-полвон, это задание для тебя: пройди каждый мир, победи его хранителя и верни осколки звезды. Вперёд — с умом и отвагой!',
  resWin:'Уровень %1-%2 пройден!',resBoss:'%1 побеждён!',resLose:'Поражение',
  resStars:'Звёзды: %1 / %2',resFrag:'Получен %1-й осколок Звезды отваги! ⭐ %2',
- resRetry:'Звёзды: %1. Попробуйте ещё раз!',
+ resRetry:'Звёзды: %1. Попробуйте ещё раз!',resNoHit:'Для третьей звезды пройдите этот уровень без единого удара.',
  resNext:'Следующий уровень',resFromStart:'Сначала',resAgain:'Заново',toMap:'Карта',
  ranks:['Маленький полвон','Юный путешественник','Ловкий полвон','Храбрый полвон','Меткий полвон',
         'Умелый путешественник','Мастер кладов','Герой-полвон','Великий богатырь','Легендарный полвон'],
@@ -782,7 +782,7 @@ en:{
  story:'Long ago a "Star of Courage" held twenty magic worlds together. The wicked khan Zulmatbek broke it into 20 shards and hid them across the worlds. The roads closed and the magic creatures ran wild.\n\nAbdurahmon, this task is yours: travel every world, defeat its guardian and bring the shards back. Forward, with wit and courage!',
  resWin:'Level %1-%2 complete!',resBoss:'%1 defeated!',resLose:'Defeat',
  resStars:'Stars: %1 / %2',resFrag:'Star of Courage shard %1 recovered! ⭐ %2',
- resRetry:'Stars: %1. Try again!',
+ resRetry:'Stars: %1. Try again!',resNoHit:'For the third star, finish this level without taking a hit.',
  resNext:'Next level',resFromStart:'From the start',resAgain:'Retry',toMap:'Map',
  ranks:['Little champion','Young traveller','Nimble champion','Brave champion','Sharpshooter',
         'Skilled traveller','Master of treasures','Hero champion','Great warrior','Legendary champion'],
@@ -2484,8 +2484,10 @@ function endLevel(won){
   $('rPic').src=won?(cl===9?('assets/b'+W[cw2].bi+'.png'):heroSrc('win')):heroSrc('hurt');
   $('rHead').textContent=won?(cl===9?tf('resBoss',W[cw2].boss):tf('resWin',cw2+1,cl+1)):T('resLose');
   $('rStars').textContent=won?('★★★'.slice(0,st)+'☆☆☆'.slice(0,3-st)):'';
+  /* the ball score would have earned three stars, but a hit took the third away: say so */
+  var noHit=won&&cl!==9&&st===2&&hitsNow>0&&LV.total&&score/LV.total>=0.85;
   $('rText').textContent=won
-    ?(cl===9?tf('resFrag',cw2+1,score):tf('resStars',score,LV.total))
+    ?(cl===9?tf('resFrag',cw2+1,score):tf('resStars',score,LV.total)+(noHit?' '+T('resNoHit'):''))
     :tf('resRetry',score);
   $('rRew').textContent=rw;
   shareWhat=won?tf('shareLvl',WN(cw2),cl+1,st):null;
