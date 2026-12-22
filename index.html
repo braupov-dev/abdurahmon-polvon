@@ -1051,6 +1051,7 @@ function hasTunnel(w,l){
 
 function genLevel(w,l){
   if(l===9)return genBoss(w);
+  if(w===0&&l===4)return genBoss(w,true);   /* 1-5: a small boss, the first real fight */
   var R=rnd32((w*10+l)*7919+337),d=(w*10+l)/189,role=l;
   var G=[],P=[],S=[],GF=[],F=[],HZ=[],MU=[],CH=[],CL=[],doors=[],keys=[];
   var len=2350+w*165+l*95;                 /* a noticeably longer route */
@@ -1268,14 +1269,14 @@ function genLevel(w,l){
           foes:F,haz:HZ,mush:MU,clouds:CL,doors:doors,keys:keys,goal:goal,total:S.length};
 }
 
-function genBoss(w){
+function genBoss(w,mini){
   var G=[{x:0,y:GY,w:1150}],P=[],S=[],HZ=[],MU=[];
   if(w>=3){P.push({x:170,y:GY-120,w:90},{x:890,y:GY-120,w:90});}
   if(w>=9)P.push({x:530,y:GY-200,w:90});
   if(w>=5&&w<18)HZ.push({x:540,y:GY-18,w:60,h:18});
-  var hp=3+Math.floor(w/3);
+  var hp=mini?2:3+Math.floor(w/3);
   var style=w%3;
-  return {w:w,l:9,boss:{x:830,y:GY-96,w:66,h:96,hp:hp,max:hp,d:-1,t:0,inv:0,style:style,jv:0,on:true},
+  return {w:w,l:mini?4:9,boss:{x:830,y:GY-96,w:66,h:96,hp:hp,max:hp,d:-1,t:0,inv:0,style:style,jv:0,on:true},
           name:W[w].n,role:T('roles')[9],ground:G,plats:P,stars:S,gifts:[],chests:[],foes:[],haz:HZ,mush:MU,clouds:[],
           doors:[],keys:[],goal:-1,total:0,arena:1150};
 }
@@ -2473,7 +2474,7 @@ function endLevel(won){
   if(window.GC)GC(won?(cl===9?'boss-win':'level-win'):'level-lose','Bosqich '+(cw2+1)+'-'+(cl+1));
   if(won){
     if(cl===9)st=3;
-    else{var rate=LV.total?(score/LV.total):0;st=rate>=0.85?3:rate>=0.55?2:1;
+    else{var rate=LV.total?(score/LV.total):1;st=rate>=0.85?3:rate>=0.55?2:1;
       /* the third star also needs a clean run: no hit taken on this level */
       if(st===3&&hitsNow>0)st=2;}
     if(st>(PROG.st[id]||0))PROG.st[id]=st;
@@ -2487,7 +2488,7 @@ function endLevel(won){
   /* the ball score would have earned three stars, but a hit took the third away: say so */
   var noHit=won&&cl!==9&&st===2&&hitsNow>0&&LV.total&&score/LV.total>=0.85;
   $('rText').textContent=won
-    ?(cl===9?tf('resFrag',cw2+1,score):tf('resStars',score,LV.total)+(noHit?' '+T('resNoHit'):''))
+    ?(cl===9?tf('resFrag',cw2+1,score):tf('resStars',score,LV.total||score)+(noHit?' '+T('resNoHit'):''))
     :tf('resRetry',score);
   $('rRew').textContent=rw;
   shareWhat=won?tf('shareLvl',WN(cw2),cl+1,st):null;
