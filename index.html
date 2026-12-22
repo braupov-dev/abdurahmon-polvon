@@ -1110,7 +1110,7 @@ function genLevel(w,l){
       if((has(w,'mplat')||(w===0&&role>=5))&&role>=1&&R()<0.3+d*0.26){
         mv=(R()<0.5)?{ax:0,r:60+R()*60,sp:0.5+R()*0.4,ph:R()*6}:{ax:1,r:40+R()*40,sp:0.5+R()*0.35,ph:R()*6};
       }
-      var cr=(has(w,'crumble')&&role>=1&&!mv&&R()<0.4);
+      var cr=((has(w,'crumble')||(w===0&&role>=7))&&role>=1&&!mv&&R()<0.4);
       var pl={x:pxx,y:pyy,w:Math.round(pw),cr:cr,mv:mv,
               bn:(!cr&&!mv&&role>=1&&R()<0.45)};   /* hidden gift block: bump it with your head */
       P.push(pl);own.push(pl);
