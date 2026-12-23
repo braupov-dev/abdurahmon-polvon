@@ -478,7 +478,7 @@ uz:{
  diaLine:'%1. %2 — %3 yengildi, yulduz bo‘lagi qaytarildi.',
  setTitle:'Sozlamalar',
  setRows:['Fon musiqasi','Ovoz effektlari','Qahramon ovozi','Vibratsiya','Yordamchi maslahatlar',
-          'Harakat effektlari'],
+          'Harakat effektlari','Kunlik eslatma'],
  setOn:'YONIQ',setOff:"O'CHIQ",setLang:'Til',
  setCtrl:'Boshqaruv',setCtrlSub:"Chapda yurish, o'ngda sakrash va tosh otish",
  reset:"Progressni o'chirish",resetDone:"Progress o'chirildi.",
@@ -615,7 +615,7 @@ ru:{
  diaNone:'Пока не пройден ни один мир. Победите первого босса — история появится здесь.',
  diaLine:'%1. %2 — %3 побеждён, осколок звезды возвращён.',
  setTitle:'Настройки',
- setRows:['Фоновая музыка','Звуковые эффекты','Голос героя','Вибрация','Подсказки','Эффекты движения'],
+ setRows:['Фоновая музыка','Звуковые эффекты','Голос героя','Вибрация','Подсказки','Эффекты движения','Ежедневное напоминание'],
  setOn:'ВКЛ',setOff:'ВЫКЛ',setLang:'Язык',
  setCtrl:'Управление',setCtrlSub:'Слева ходьба, справа прыжок и бросок камня',
  reset:'Сбросить прогресс',resetDone:'Прогресс сброшен.',
@@ -752,7 +752,7 @@ en:{
  diaNone:'No world finished yet. Beat the first boss and the story appears here.',
  diaLine:'%1. %2 — %3 defeated, star shard recovered.',
  setTitle:'Settings',
- setRows:['Background music','Sound effects','Hero voice','Vibration','Helpful tips','Motion effects'],
+ setRows:['Background music','Sound effects','Hero voice','Vibration','Helpful tips','Motion effects','Daily reminder'],
  setOn:'ON',setOff:'OFF',setLang:'Language',
  setCtrl:'Controls',setCtrlSub:'Walk on the left, jump and throw on the right',
  reset:'Reset progress',resetDone:'Progress reset.',
@@ -1747,6 +1747,16 @@ function obPush(){
 var LBURL='https://billowing-dust-aaee.braupov.workers.dev';
 var LB={rows:[],uid:0,state:'off',last:'',at:0};
 function lbOn(){return !!LBURL&&!!(TGA&&TGA.initData);}
+/* kunlik eslatma: faqat o'yinchi o'zi yoqqan bo'lsa, bot unga xabar yuboradi */
+function remindSync(){
+  if(!lbOn())return;
+  try{
+    fetch(LBURL.replace(/\/$/,'')+'/remind',{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({initData:TGA.initData,on:!!PROG.set.remind})
+    }).catch(function(){});
+  }catch(e){}
+}
 function lbPush(){
   if(!lbOn())return;
   var rec={xp:PROG.xp|0,st:totalStars(),lv:lvlDone(),fr:frags(),rk:rank()};
@@ -1884,14 +1894,15 @@ function buildDiary(){
 }
 function buildSettings(){
   var l=$('setList');l.innerHTML='';
-  var SK=['music','sfx','voice','vib','tips','anim'],SI=['🎵','🔊','🗣️','📳','💡','✨'];
+  var SK=['music','sfx','voice','vib','tips','anim','remind'],SI=['🎵','🔊','🗣️','📳','💡','✨','🔔'];
   SK.forEach(function(k,i){
     var on=PROG.set[k];
     var d=document.createElement('div');d.className='it';
     d.innerHTML='<span class="ic">'+SI[i]+'</span><span class="gr"><b>'+T('setRows')[i]+'</b></span>'+
       '<span class="rt">'+(on?T('setOn'):T('setOff'))+'</span>';
     d.onclick=function(){PROG.set[k]=on?0:1;save();buildSettings();blip(620,.07);
-      if(k==='music'){if(PROG.set.music)startMusic();else stopMusic();}};
+      if(k==='music'){if(PROG.set.music)startMusic();else stopMusic();}
+      if(k==='remind')remindSync();};
     l.appendChild(d);});
   var d2=document.createElement('div');d2.className='it';
   d2.innerHTML='<span class="ic">🌐</span><span class="gr"><b>'+T('setLang')+'</b></span>'+

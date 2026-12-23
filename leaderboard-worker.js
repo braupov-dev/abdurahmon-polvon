@@ -70,9 +70,86 @@ export default {
       return json({ ok: true, id: rec.id });
     }
 
+    if (url.pathname === '/remind' && request.method === 'POST') {
+      let body;
+      try { body = await request.json(); } catch (e) { return json({ ok: false, error: 'bad json' }, 400); }
+
+      const user = await checkInitData(body.initData, env.BOT_TOKEN);
+      if (!user) return json({ ok: false, error: 'bad signature' }, 403);
+
+      // o'yinchi o'zi yoqsa yozamiz, o'chirsa yozuvni o'chiramiz
+      if (body.on) {
+        await env.SCORES.put('rem:' + user.id, JSON.stringify({
+          id: user.id, lang: langOf(user.language_code), sent: 0,
+        }));
+      } else {
+        await env.SCORES.delete('rem:' + user.id);
+      }
+      return json({ ok: true, on: !!body.on });
+    }
+
     return json({ ok: false, error: 'not found' }, 404);
   },
+
+  /**
+   * Cron Trigger: har kuni bir marta ishlaydi (Cloudflare sozlamasida yoqiladi).
+   * Eslatmani faqat: o'yinchi yoqqan, 24 soatdan beri o'ynamagan va
+   * oxirgi 24 soat ichida eslatma olmagan bo'lsa yuboradi.
+   */
+  async scheduled(event, env, ctx) {
+    const now = Date.now();
+    let cursor;
+    do {
+      const page = await env.SCORES.list({ prefix: 'rem:', cursor });
+      for (const key of page.keys) {
+        const rem = await env.SCORES.get(key.name, 'json');
+        if (!rem || rem.sent > now - 86400000) continue;
+
+        const u = await env.SCORES.get('u:' + rem.id, 'json');
+        if (!u || u.t > now - 86400000) continue;   // hali o'ynamagan yoki bugun o'ynagan
+
+        const status = await sendReminder(env.BOT_TOKEN, rem.id, rem.lang);
+        if (status === 200) {
+          rem.sent = now;
+          await env.SCORES.put(key.name, JSON.stringify(rem));
+        } else if (status === 403 || status === 400) {
+          // bot bloklangan yoki o'yinchi botni hali /start qilmagan: yozuvni o'chiramiz
+          await env.SCORES.delete(key.name);
+        }
+        // boshqa xatolarda (vaqtinchalik) yozuvni saqlab qolamiz, keyingi kuni qayta urinamiz
+      }
+      cursor = page.list_complete ? undefined : page.cursor;
+    } while (cursor);
+  },
 };
+
+const REMIND_TEXT = {
+  uz: "🟡 Abdurahmon sizni kutyapti! Yangi bosqichlar sizni kutmoqda — o'ynab ko'ring 👇",
+  ru: 'Абдурахмон ждёт тебя! Новые уровни уже открыты — заходи и продолжи 👇',
+  en: 'Abdurahmon is waiting for you! New levels are ready — come back and play 👇',
+};
+
+function langOf(code) {
+  const c = String(code || '').toLowerCase();
+  if (c.startsWith('ru')) return 'ru';
+  if (c.startsWith('en')) return 'en';
+  return 'uz';
+}
+
+/** Bot API orqali eslatma yuboradi. HTTP holatini qaytaradi (200 — yuborildi). */
+async function sendReminder(botToken, chatId, lang) {
+  if (!botToken) return 0;
+  const res = await fetch('https://api.telegram.org/bot' + botToken + '/sendMessage', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      chat_id: chatId,
+      text: REMIND_TEXT[lang] || REMIND_TEXT.uz,
+      reply_markup: { inline_keyboard: [[{ text: '▶️ O‘ynash', url: 'https://t.me/abdurahmon_polvon_bot/play' }]] },
+    }),
+  });
+  return res.status;
+}
 
 function json(obj, status) {
   return new Response(JSON.stringify(obj), {
