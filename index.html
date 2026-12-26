@@ -3442,7 +3442,8 @@ function watch(){
   var n=performance.now()/1000,d=n-lt;lt=n;
   if(d>.25||state!=='play')return;
   av+=(d-av)*.04;
-  if(av>1/34){slow+=d;if(slow>3&&tier<3){tier++;slow=0;av=1/60;
+  if(av>1/24){slow+=d;                                 /* 30 kadr — normal (iPhone quvvat tejash rejimi) */
+   if(slow>3&&tier<3){tier++;slow=0;av=1/60;
     if(tier===1){window.__DPR=1.35;resize();}
     if(tier===3)on=false;}}
   else slow=0;}
