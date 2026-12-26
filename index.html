@@ -1753,7 +1753,7 @@ function remindSync(){
   try{
     fetch(LBURL.replace(/\/$/,'')+'/remind',{method:'POST',
       headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({initData:TGA.initData,on:!!PROG.set.remind})
+      body:JSON.stringify({initData:TGA.initData,on:!!PROG.set.remind,lang:PROG.set.lang||'uz'})
     }).catch(function(){});
   }catch(e){}
 }
@@ -1915,6 +1915,7 @@ function buildSettings(){
     b.style.cssText='padding:5px 9px;border-radius:10px;margin-left:4px;font-weight:700;font-size:12px;'+
       (PROG.set.lang===x[0]?'background:var(--gold);color:#5a4328':'background:#f0e6d6;color:#8a7360');
     b.onclick=function(ev){ev.stopPropagation();PROG.set.lang=x[0];save();applyLang();
+      if(PROG.set.remind)remindSync();
       buildSettings();blip(660,.08);buzz('light');};
     lb.appendChild(b);});
   var d3=document.createElement('div');d3.className='it';

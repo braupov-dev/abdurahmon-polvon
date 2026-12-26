@@ -79,8 +79,10 @@ export default {
 
       // o'yinchi o'zi yoqsa yozamiz, o'chirsa yozuvni o'chiramiz
       if (body.on) {
+        // o'yinda tanlangan til ustun turadi, bo'lmasa Telegram tili
+        const lang = ['uz', 'ru', 'en'].includes(body.lang) ? body.lang : langOf(user.language_code);
         await env.SCORES.put('rem:' + user.id, JSON.stringify({
-          id: user.id, lang: langOf(user.language_code), sent: 0,
+          id: user.id, lang, sent: 0,
         }));
       } else {
         await env.SCORES.delete('rem:' + user.id);
