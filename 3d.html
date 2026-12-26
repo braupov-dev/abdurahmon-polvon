@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="robots" content="noindex"><title>Abdurahmon polvon 3D (sinov)</title>
+<meta name="robots" content="noindex"><title>Abdurahmon polvon — yangi ko‘rinish (sinov)</title>
 <meta name="claude:search" content="Abdurahmon polvonning sarguzashtlari is a 3D claymation side-scrolling platformer game in Uzbek with 20 worlds and 200 levels, from a village neighbourhood and a magic garden to a desert, a crystal cave, an ice kingdom, a volcano, a mechanical city, the clouds and the final arena of Zulmatbek khan. A young Uzbek boy with a doppi cap and backpack runs, jumps, double jumps, throws stones, bounces on mushrooms, dodges spikes, rides moving platforms, opens chests and fights a boss at the end of every world to recover the pieces of the Jasorat yulduzi. It has a floating island world map, costumes, achievements and Telegram Mini App support.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -21,10 +21,10 @@ button{font-family:inherit;color:var(--ink);border:none;background:none}
 </head>
 <body>
 
-<canvas id="gl"></canvas><canvas id="game"></canvas>
+<canvas id="game"></canvas>
 <style>#v3{position:fixed;left:9px;top:calc(env(safe-area-inset-top) + 56px);display:flex;gap:7px;z-index:5}
 #v3 button{background:rgba(255,253,248,.92);border-radius:999px;padding:0 15px;min-height:44px;font-size:14px;font-weight:700;box-shadow:var(--sh)}</style>
-<div id="v3" class="hide"><button id="b360">360°</button><button id="b2d">2D</button></div>
+<div id="v3" class="hide"><button id="bnew">Eski ko‘rinish</button></div>
 
 <style>
 #hud{position:fixed;top:0;left:0;right:0;display:flex;gap:6px;align-items:center;padding:calc(env(safe-area-inset-top) + 9px) 9px 9px;z-index:5}
@@ -3242,16 +3242,12 @@ if(!PROG.intro){
 }else go('home');
 requestAnimationFrame(function(ts){last=ts;requestAnimationFrame(loop);});
 </script>
-<script src="three.min.js"></script>
-<script src="r3d.js"></script>
+<script src="layers.js"></script>
 <script>
 (function(){
   obPush=function(){};lbPush=function(){};
-  var go0=go;go=function(n){go0(n);document.getElementById('v3').classList.toggle('hide',n!==null||!window.R3D);};
-  if(window.R3D){
-    b360.onclick=function(e){e.stopPropagation();R3D.spin();this.blur();};
-    b2d.onclick=function(e){e.stopPropagation();var on=R3D.toggle();this.textContent=on?'2D':'3D';b360.classList.toggle('hide',!on);this.blur();};
-  }
+  var go0=go;go=function(n){go0(n);document.getElementById('v3').classList.toggle('hide',n!==null);};
+  bnew.onclick=function(e){e.stopPropagation();this.textContent=LAY.toggle()?'Eski ko‘rinish':'Yangi ko‘rinish';this.blur();};
   PROG.intro=1;PROG.un=199;wsMark(0);
   $('intro').classList.add('hide');
   var m=/[?&]l=(\d+)-(\d+)/.exec(location.search),w=m?Math.min(19,m[1]-1):0,l=m?Math.min(9,m[2]-1):0;wsMark(w);
