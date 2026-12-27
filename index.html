@@ -362,7 +362,7 @@ var COSTUMES=[{n:'Asosiy kiyim',k:'h0'},{n:'Dehqon',k:'h1'},{n:'Kostyum-shim',k:
   {n:'Jangchi polvon',k:'h10'},{n:'Shifokor polvon',k:'h11'},{n:'Chavandoz polvon',k:'h12'},
   {n:'Sayyoh polvon',k:'h13'},{n:'Qish polvoni',k:'h14'},{n:'Dengizchi polvon',k:'h15'},
   {n:"O't o'chiruvchi",k:'h16'},{n:'Robot polvon',k:'h17'},{n:'Tungi kuzatuvchi',k:'h18'},
-  {n:'Shoh polvon',k:'h19'}];
+  {n:'Shoh polvon',k:'h19'},{n:'Yangi yil polvoni',k:'h20'}];
 var SKY=[['#ffe0c4','#f6e7d6'],['#ffeec8','#f8e6c9'],['#d9eefb','#e7f1ef'],['#ffd6e2','#fadfce'],
          ['#d8f0d2','#eaf4e2'],['#dcd6f2','#e8e4f5'],['#e2f3ff','#f0f8ff'],['#ffd9c0','#ffe9d2']];
 /* bg: background index, tint: overlay colour, foes, mech, boss */
@@ -817,7 +817,7 @@ var DEF={st:{},un:0,cost:0,chest:0,seen:0,intro:0,xp:0,coins:0,cry:0,
   own:[0],ab:{sp:0,jp:0,st:0,sh:0,tr:0},inv:{key:0,feather:0,map:0},
   parts:{dop:-1,nim:-1,kam:-1,shi:-1,eti:-1},
   helper:-1,hel:[],daily:{idx:0,last:''},tasks:{day:'',p:[0,0,0,0],got:[0,0,0,0]},
-  set:{sfx:1,vib:1,tips:1,anim:1,voice:1,music:1,lang:'uz'},mini:{},time:0,plays:0,deaths:0,jumps:0,kills:0,thrown:0,ref:{by:'',got:0,sent:0,day:''},ws:'',endSeen:0};
+  set:{sfx:1,vib:1,tips:1,anim:1,voice:1,music:1,lang:'uz'},mini:{},time:0,plays:0,deaths:0,jumps:0,kills:0,thrown:0,ref:{by:'',got:0,sent:0,day:''},ws:'',endSeen:0,ny:{f:{},g:0}};
 var PROG=JSON.parse(JSON.stringify(DEF));
 try{var raw=localStorage.getItem('apolvon_v4');
   if(raw){var o=JSON.parse(raw);if(o&&typeof o==='object')for(var k in DEF)if(k in o)PROG[k]=o[k];}
@@ -846,7 +846,7 @@ function packProg(){
     inv:PROG.inv,parts:PROG.parts,helper:PROG.helper,hel:PROG.hel,daily:PROG.daily,
     mini:PROG.mini,set:PROG.set,time:Math.round(PROG.time||0),plays:PROG.plays,
     deaths:PROG.deaths,jumps:PROG.jumps,kills:PROG.kills,thrown:PROG.thrown,ref:PROG.ref,
-    ws:PROG.ws,endSeen:PROG.endSeen});
+    ws:PROG.ws,endSeen:PROG.endSeen,ny:PROG.ny});
 }
 function unpackProg(o){
   var st={},i,c;
@@ -3097,6 +3097,7 @@ function draw(){
     }
   }
 
+  if(window.NYD)NYD();
   for(var hz=0;hz<haz.length;hz++){var h2=haz[hz];
     if(h2.x>cam.x+viewW+80||h2.x+h2.w<cam.x-80)continue;
     if(h2.k==='saw'){
@@ -3462,6 +3463,172 @@ load(Math.min(19,Math.floor((PROG.un||0)/10)));
 })();
 /* eslatma tili: ilgari yoqqan o'yinchilarda ham o'yin tiliga bir marta moslanadi */
 if(PROG.set&&PROG.set.remind&&PROG.remL!==PROG.set.lang){remindSync();PROG.remL=PROG.set.lang;save();}
+</script>
+<script>
+/* ============ Yangi yil tadbiri ============
+   7-yanvar oxirigacha (Toshkent vaqti) o'zi ishlaydi, keyin o'zi o'chadi:
+   bezaklar, qor, o'yinchoqlar va bosh sahifadagi karta yo'qoladi.
+   Olingan kiyim va sovg'alar o'yinchida qoladi. */
+(function(){
+var END=Date.UTC(2027,0,7,19,0,0),NEWY=Date.UTC(2026,11,31,19,0,0),GOAL=20,NYC=20,NT=6;
+function on(){return Date.now()<END;}
+window.NYON=on;
+var X={
+uz:{t:'Yangi yil sarguzashti',d:'Yangi yilga %1 kun',d1:'Ertaga — Yangi yil!',h:'Yangi yil muborak!',e:'Tadbir 7-yanvargacha',
+  how:'Bosqichlarda archa o‘yinchoqlarini toping! Har bosqichda 2 tadan yashiringan.',done:'Barcha o‘yinchoqlar topildi. Yangi yil polvoni kiyimi sizniki!',
+  r1:'+300 tanga',r2:'+1 kristall va 3 pat',r3:'Yangi yil kiyimi!',c:'Yangi yil polvoni',lk:'20 ta o‘yinchoq',left:'Bu bosqichda topildi: %1/%2'},
+ru:{t:'Новогоднее приключение',d:'До Нового года: %1 дн.',d1:'Завтра — Новый год!',h:'С Новым годом!',e:'Событие до 7 января',
+  how:'Ищите ёлочные игрушки на уровнях! На каждом уровне спрятано по 2.',done:'Все игрушки найдены. Новогодний костюм ваш!',
+  r1:'+300 монет',r2:'+1 кристалл и 3 пера',r3:'Новогодний костюм!',c:'Новогодний полвон',lk:'20 игрушек',left:'Найдено на уровне: %1/%2'},
+en:{t:'New Year adventure',d:'%1 days to New Year',d1:'New Year is tomorrow!',h:'Happy New Year!',e:'Event until 7 January',
+  how:'Find the tree ornaments in the levels! Two are hidden in each one.',done:'All ornaments found. The New Year outfit is yours!',
+  r1:'+300 coins',r2:'+1 crystal and 3 feathers',r3:'New Year outfit!',c:'New Year champion',lk:'20 ornaments',left:'Found in this level: %1/%2'}};
+for(var lg in X){for(var k in X[lg])L[lg]['ny_'+k]=X[lg][k];if(L[lg].costNames)L[lg].costNames[NYC]=X[lg].c;}
+function ny(){if(!PROG.ny||!PROG.ny.f)PROG.ny={f:{},g:0};return PROG.ny;}
+function count(){var f=ny().f,n=0;for(var k in f)n+=(f[k]&1)+(f[k]>>1&1);return Math.min(GOAL,n);}
+window.NYN=count;
+/* rasmlar faqat tadbir paytida yuklanadi */
+if(on())['tree','snowman','gifts','fir','lamp','t0','t1','t2','t3','t4','t5'].forEach(function(n){
+  var im=new Image();im.src='assets/ny_'+n+'.webp';IMG['ny_'+n]=im;});
+
+/* ---- bosqich ---- */
+var toys=[],deco=[],DH={tree:150,snowman:58,gifts:38,fir:88,lamp:104};
+var bl0=buildLevel;
+buildLevel=function(w,l){
+  bl0(w,l);toys=[];deco=[];
+  if(!on())return;
+  var R=rnd32(7000+w*10+l),id=w*10+l;
+  if(MODE==='story'&&l!==9){
+    var s=LV.stars.filter(function(q){return q.x>300;}).sort(function(a,b){return a.x-b.x;}),n=s.length,m=ny().f[id]||0;
+    if(n>1)[.3,.78].forEach(function(f,i){
+      var q=s[Math.min(n-1,Math.floor(n*f+R()*n*.12))];
+      toys.push({x:q.x,y:q.y-36,b:1<<i,k:Math.floor(R()*NT),got:0,old:!!(m&(1<<i))});});
+    if(toys[1]&&toys[1].x===toys[0].x)toys.pop();
+  }
+  /* yer ustidagi bezaklar: to'siq, sandiq va tunnel oldini bo'sh qoldiramiz */
+  var busy=[];
+  LV.haz.forEach(function(h){busy.push([h.x-40,h.x+(h.w||30)+40]);});
+  LV.chests.concat(LV.gifts,LV.keys).forEach(function(c){busy.push([c.x-50,c.x+50]);});
+  LV.mush.forEach(function(c){busy.push([c.x-50,c.x+70]);});
+  if(LV.tun)busy.push([LV.tun.x-50,LV.tun.x+LV.tun.w+50]);
+  if(LV.flag)busy.push([LV.flag.x-50,LV.flag.x+80]);
+  var end=LV.goal>0?LV.goal:1e9,K=['tree','snowman','lamp','fir','snowman','lamp'],ki=Math.floor(R()*6),nx=190;
+  function put(k,x,force){
+    var hw=DH[k]*.42,g=null;
+    LV.ground.forEach(function(q){if(x-hw>q.x+6&&x+hw<q.x+q.w-6)g=q;});
+    if(!g||(LV.tun&&x>LV.tun.rx-200))return false;
+    if(!force&&busy.some(function(b){return x+hw>b[0]&&x-hw<b[1];}))return false;
+    deco.push({k:k,x:x,y:g.y+4,fl:R()<.5});return true;}
+  if(end<1e9){put('tree',end+112,1)||put('tree',end-150,1);put('gifts',end+62,1);put('snowman',end-92,1);}
+  while(nx<Math.min(end-260,9000)){
+    if(put(K[ki%6],nx)){ki++;nx+=430+R()*260;}else nx+=46;}
+};
+window.NYD=function(){
+  if(!on()||inTun||!LV)return;
+  for(var i=0;i<deco.length;i++){var d=deco[i];
+    if(d.x>cam.x+viewW+120||d.x<cam.x-120)continue;
+    var h=DH[d.k];
+    if(d.k!=='tree')shadow(d.x,d.y,h*.3);
+    img(IMG['ny_'+d.k],d.x,d.y,h,d.k==='snowman'&&d.fl);
+    if(d.k!=='snowman'&&d.k!=='gifts'&&PROG.set.anim)for(var j=0;j<3;j++){          /* chiroqlar miltillashi */
+      var a=Math.sin(t*2.6+j*2.1+d.x);if(a<=0)continue;
+      var gx=d.k==='lamp'?d.x:d.x+Math.sin(j*2.4+d.x)*h*.17,gy=d.k==='lamp'?d.y-h*.72:d.y-h*(.28+j*.17),r=d.k==='lamp'?34:9;
+      var g=ctx.createRadialGradient(gx,gy,0,gx,gy,r);
+      g.addColorStop(0,'rgba(255,232,150,'+(.5*a).toFixed(2)+')');g.addColorStop(1,'rgba(255,220,130,0)');
+      ctx.fillStyle=g;ctx.fillRect(gx-r,gy-r,r*2,r*2);if(d.k==='lamp')break;}
+  }
+  for(i=0;i<toys.length;i++){var y=toys[i];
+    if(y.got||y.old||y.x<cam.x-60||y.x>cam.x+viewW+60)continue;
+    var by=y.y+Math.sin(t*2.6+y.x)*4,G=ctx.createRadialGradient(y.x,by,2,y.x,by,30);
+    G.addColorStop(0,'rgba(255,244,190,.75)');G.addColorStop(1,'rgba(255,240,170,0)');
+    ctx.fillStyle=G;ctx.fillRect(y.x-30,by-30,60,60);
+    ctx.save();ctx.translate(y.x,by-18);ctx.rotate(Math.sin(t*2.2+y.x)*.16);img(IMG['ny_t'+y.k],0,36,36,false);ctx.restore();}
+};
+function chip(){
+  var e=$('nyChip'),v=on()&&MODE==='story'&&curScr===null;
+  if(!e){if(!v)return;e=document.createElement('div');e.id='nyChip';$('hud').appendChild(e);}
+  e.style.display=v?'':'none';if(v)e.innerHTML='<img src="assets/ny_t0.webp" alt="">'+count()+'/'+GOAL;
+}
+function take(y){
+  var P=ny(),id=cw2*10+cl,b=count();
+  y.got=1;P.f[id]=(P.f[id]||0)|y.b;
+  var n=count();
+  blip(880,.1);blip(1180,.12);blip(1480,.16);buzz('medium');
+  if(b>=GOAL){delete P.f[id];addCoins(25);pop(y.x,y.y,'+25 🪙');save();return;}
+  pop(y.x,y.y,'🎄 '+n+'/'+GOAL);
+  function gift(bit,at,key,fn){if(n>=at&&!(P.g&bit)){P.g|=bit;fn();pop(p.x,p.y-46,T(key));voice('bravo',1);}}
+  gift(1,5,'ny_r1',function(){addCoins(300);});
+  gift(2,10,'ny_r2',function(){PROG.cry++;PROG.inv.feather=(PROG.inv.feather||0)+3;});
+  gift(4,GOAL,'ny_r3',function(){if(PROG.own.indexOf(NYC)<0)PROG.own.push(NYC);PROG.cost=NYC;});
+  save();chip();
+}
+var st0=step;
+step=function(dt){
+  st0(dt);
+  if(state!=='play'||!toys.length||MODE!=='story'||inTun||!on())return;
+  var cx=p.x+p.w/2,cy=p.y+p.h/2;
+  for(var i=0;i<toys.length;i++){var y=toys[i];
+    if(!y.got&&!y.old&&Math.abs(cx-y.x)<30&&cy>y.y-36&&cy<y.y+62)take(y);}
+};
+var wx0=wxInit;
+wxInit=function(){
+  if(!on())return wx0();
+  wxK='snow';wxP=[];for(var i=0;i<44;i++)wxP.push(wxNew('snow',true));
+};
+/* ---- natija oynasi ---- */
+var el0=endLevel;
+endLevel=function(won){
+  el0(won);
+  if(on()&&toys.length){
+    var g=toys.filter(function(y){return y.got||y.old;}).length;
+    $('rRew').textContent+='   🎄 '+tf('ny_left',g,toys.length);}
+};
+var go0=go;
+go=function(s){go0(s);chip();document.body.classList.toggle('ny',on());};
+
+/* ---- bosh sahifa ---- */
+var css=document.createElement('style');
+css.textContent='body.ny #home{background:#b9c8ee url(assets/ny_home.jpg) center bottom/cover no-repeat}'+
+'body.ny #logo{max-width:196px!important}body.ny #heroWrap{min-height:180px}body.ny #mHero{height:160px}body.ny #sky span{display:none}body.ny #home #sky i{position:absolute;top:-14px;border-radius:50%;background:#fff;opacity:.85;animation:nyf linear infinite}'+
+'@keyframes nyf{to{transform:translate(26px,104vh)}}'+
+'#nyCard{display:none}body.ny #nyCard{display:block;width:100%;max-width:340px;border:0;text-align:left;font:inherit;color:#4a3b2f;background:rgba(255,253,248,.94);border-radius:18px;padding:10px 14px 11px;box-shadow:0 5px 0 rgba(90,70,110,.2)}'+
+'#nyCard .r{display:flex;justify-content:space-between;align-items:baseline;gap:8px}#nyCard b{font-size:15px}#nyCard small{font-size:12px;opacity:.8}'+
+'#nyCard .bar{position:relative;height:12px;border-radius:9px;background:#eadfd2;margin:9px 0 5px}#nyCard .bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#d8463c,#f0a03c)}'+
+'#nyCard .m{display:flex;font-size:12px;font-weight:600;position:relative;height:18px}#nyCard .m span{position:absolute;transform:translateX(-50%);white-space:nowrap}#nyCard .m span:last-child{transform:translateX(-100%)}'+
+'body.ny #bestLine,body.ny #playSub{color:#3b3357;opacity:1;background:rgba(255,253,248,.72);border-radius:12px;padding:3px 12px}'+
+'#nyChip{position:absolute;right:12px;top:calc(100% + 6px);display:flex;align-items:center;gap:5px;background:rgba(255,253,248,.92);border-radius:99px;padding:4px 11px 4px 6px;font-weight:700;font-size:14px;color:#4a3b2f}#nyChip img{height:22px}';
+document.head.appendChild(css);
+var bh0=buildHome;
+buildHome=function(){
+  bh0();
+  var v=on(),c=$('nyCard'),sk=$('sky');
+  document.body.classList.toggle('ny',v);
+  [].forEach.call(sk.querySelectorAll('i'),function(i){if(!v)i.remove();});
+  if(!v){if(c)c.remove();return;}
+  if(!sk.querySelector('i')&&PROG.set.anim)for(var i=0;i<26;i++){var f=document.createElement('i'),z=3+Math.random()*5;
+    f.style.cssText='width:'+z+'px;height:'+z+'px;left:'+(Math.random()*100)+'%;animation-duration:'+(7+Math.random()*8)+'s;animation-delay:-'+(Math.random()*15)+'s';sk.appendChild(f);}
+  if(!c){c=document.createElement('button');c.id='nyCard';$('bestLine').parentNode.insertBefore(c,$('bestLine').nextSibling);
+    c.onclick=function(){say(T(count()>=GOAL?'ny_done':'ny_how'));blip(700,.08);};}
+  var n=count(),days=Math.ceil((NEWY-Date.now())/864e5),g=ny().g;
+  c.innerHTML='<div class="r"><b>🎄 '+T('ny_t')+'</b><b>'+n+'/'+GOAL+'</b></div><div class="r"><small>'+
+    (days>1?tf('ny_d',days):days===1?T('ny_d1'):T('ny_h'))+'</small><small>'+T('ny_e')+'</small></div>'+
+    '<div class="bar"><i style="width:'+(n/GOAL*100)+'%"></i></div><div class="m">'+
+    [[5,'🪙 300',1],[10,'💎 1',2],[20,'🎅 '+T('ny_c'),4]].map(function(a){
+      return '<span style="left:'+(a[0]/GOAL*100)+'%">'+(g&a[2]?'✅ ':'')+a[1]+'</span>';}).join('')+'</div>';
+};
+/* ---- kiyimlar ro'yxati: tadbirdan keyin faqat egasida ko'rinadi ---- */
+var bp0=buildPolvon;
+buildPolvon=function(tb){
+  bp0(tb);if(tb!==0||PROG.own.indexOf(NYC)>=0)return;
+  var d=document.querySelectorAll('#pvBody .cc')[NYC];if(!d)return;
+  if(!on()){d.remove();return;}
+  d.querySelector('em').textContent='🎄 '+T('ny_lk');
+  d.onclick=function(){go('home');say(T('ny_how'));};
+};
+/* sahifa ochiq turganda muddat tugasa, bosh sahifa o'zi yangilanadi */
+setInterval(function(){if(!on()&&document.body.classList.contains('ny')&&state!=='play')go(curScr||'home');},30000);
+if(curScr==='home')buildHome();
+})();
 </script>
 <script>
 /* Tashrif statistikasi (GoatCounter). GCODE ni o'z kodingizga almashtiring. */
