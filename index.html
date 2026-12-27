@@ -1311,7 +1311,7 @@ function buildLevel(w,l){
   doors=LV.doors;
   foes=LV.foes.map(function(f){var c={};for(var k in f)c[k]=f[k];return c;});
   boss=LV.boss?(function(){var c={};for(var k in LV.boss)c[k]=LV.boss[k];return c;})():null;
-  lives=3;score=0;stones=10;helmet=false;hasKey=false;cp=0;featherT=0;
+  lives=4;score=0;stones=10;helmet=false;hasKey=false;cp=0;featherT=0;
   p.x=40;p.y=GY-p.h-2;p.vx=0;p.vy=0;p.inv=1;p.hurt=0;p.face=1;p.dj=0;p.ride=null;
   cam.x=0;cam.y=0;
   document.getElementById('lvlTag').textContent=(w+1)+'-'+(l+1)+' · '+LV.role;
@@ -1319,7 +1319,7 @@ function buildLevel(w,l){
 }
 function updHud(){
   document.getElementById('starN').textContent=score;
-  var h='';for(var i=0;i<Math.max(3,lives);i++)h+='<img src="assets/heart.png" alt="" style="opacity:'+(i<lives?1:.25)+'">';
+  var h='';for(var i=0;i<Math.max(MODE==='story'?4:3,lives);i++)h+='<img src="assets/heart.png" alt="" style="opacity:'+(i<lives?1:.25)+'">';
   document.getElementById('hearts').innerHTML=h;
   document.getElementById('stoneN').textContent=(stones>900?'∞':stones);
   document.getElementById('throw').classList.toggle('hide',stones<=0);
@@ -2403,7 +2403,7 @@ function step(dt){
   if(LV.flag&&!flagOn&&p.on&&p.x+p.w>LV.flag.x+6&&p.x<LV.flag.x+80&&
      Math.abs((p.y+p.h)-(LV.flag.y+LV.flag.h))<70){
     flagOn=1;cp=LV.flag.x;
-    if(lives<3){lives++;updHud();}
+    if(lives<4){lives++;updHud();}
     pop(LV.flag.x+6,LV.flag.y+6,T('flagMsg'));
     blip(660,.09);blip(880,.14);buzz('medium');
   }
